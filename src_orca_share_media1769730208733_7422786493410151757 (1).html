@@ -1,0 +1,3664 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <style>
+#sfoDashboard {
+    display: none;
+}
+#parentDashboard:not(.showSectionList) .section-master-card{display:none !important;}
+#parentDashboard:not(.showSectionList) #parentSectionSearch{display:none !important;}
+
+</style>
+  <style>
+   /* Force SFO dashboard hidden until allowed by JS */
+  </style>
+  <meta charset="utf-8"/>
+  <title>
+   VTrack | Student Monitoring System
+  </title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+  <style>
+   #studentList td:first-child { white-space: nowrap; }
+
+/* Splash Screen */
+* { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background-color: #ffffff;
+      color: #333;
+      overflow-x: hidden;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    body.dark-mode { background-color: #1a1a1a; color: #f0f0f0; }
+    header { background-color: #800000; color: #FFF4E6; padding: 25px 70px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+    header h1 { margin: 0; font-size: 2.4em; font-weight: 700; }
+    nav a { color: #FFF4E6; margin: 0 20px; text-decoration: none; font-weight: 500; font-size: 1.05em; position: relative; transition: 0.3s; cursor: pointer; }
+    nav a:hover::after { content: ""; position: absolute; width: 100%; height: 2px; bottom: -5px; left: 0; background-color: #FFF4E6; }
+    section { display: none; justify-content: center; align-items: center; min-height: 90vh; padding: 60px 20px; transition: opacity 0.3s ease; }
+    section.active { display: flex; opacity: 1; }
+    .hero-card, .role-card, .login-card { background-color: #800000; color: #FFF4E6; text-align: center; border-radius: 30px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25); }
+    .hero-card { padding: 100px 90px; width: 85%; max-width: 1000px; }
+    .hero-card h2 { font-size: 4em; margin-bottom: 25px; }
+    .hero-card p { font-size: 1.6em; margin-bottom: 60px; }
+    .hero-card button { background-color: #FFF4E6; color: #800000; border: none; padding: 22px 0; border-radius: 14px; font-weight: 600; font-size: 1.5em; cursor: pointer; width: 75%; max-width: 450px; transition: 0.3s; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); }
+    .hero-card button:hover { background-color: #800000; color: #FFF4E6; border: 2px solid #FFF4E6; transform: scale(1.05); }
+    .role-card { padding: 80px 60px; width: 80%; max-width: 900px; }
+    .role-buttons { display: flex; justify-content: center; gap: 60px; flex-wrap: wrap; }
+    .role-buttons button { background-color: #FFF4E6; color: #800000; font-size: 1.8em; font-weight: 600; padding: 30px 100px; border-radius: 20px; border: none; cursor: pointer; transition: 0.3s; box-shadow: 0 6px 16px rgba(0,0,0,0.25); }
+    .role-buttons button:hover { background-color: #800000; color: #FFF4E6; border: 2px solid #FFF4E6; transform: scale(1.05); }
+    .back-text { position: absolute; bottom: 30px; right: 40px; font-size: 1.1em; color: #800000; cursor: pointer; text-decoration: underline; }
+    .login-card { padding: 70px 60px; width: 80%; max-width: 600px; position: relative; }
+    .login-card input { width: 100%; padding: 15px; margin: 12px 0; border-radius: 10px; border: none; font-size: 1.1em; outline: none; }
+    .login-card button { margin-top: 30px; background-color: #FFF4E6; color: #800000; border: none; padding: 15px 0; width: 100%; border-radius: 12px; font-weight: 600; font-size: 1.3em; cursor: pointer; }
+    #sfoDashboard { flex-direction: column; align-items: flex-start; padding: 60px 100px; gap: 30px; width: 100%; }
+    .search-bar { width: 100%; max-width: 600px; padding: 15px; border: 2px solid #800000; border-radius: 10px; font-size: 1.1em; }
+    .dashboard-buttons { display: flex; justify-content: center; gap: 25px; width: 100%; flex-wrap:wrap; }
+    .dash-btn { background-color: #800000; color: #FFF4E6; font-size: 1.2em; font-weight: 600; padding: 18px 25px; border-radius: 12px; border: none; cursor: pointer; }
+    .settings-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 999; }
+    .settings-card { background: #FFF4E6; color: #800000; padding: 30px; border-radius: 18px; text-align: center; width: 350px; }
+    .toggle-switch { position: relative; width: 70px; height: 34px; display: inline-flex; align-items: center; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; cursor: pointer; inset: 0; background-color: #ccc; border-radius: 50px; transition: 0.4s; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; font-size: 1.2em; color: #fff; }
+    .slider:before { content: ""; position: absolute; height: 28px; width: 28px; background-color: white; border-radius: 50%; left: 3px; bottom: 3px; transition: 0.4s; }
+    .slider .sun { color: #ffcc00; opacity: 1; transition: 0.3s; }
+    .slider .moon { color: #fff; opacity: 0; transition: 0.3s; }
+    .toggle-switch input:checked + .slider { background-color: #800000; }
+    .toggle-switch input:checked + .slider:before { transform: translateX(36px); }
+    .toggle-switch input:checked + .slider .sun { opacity: 0; }
+    .toggle-switch input:checked + .slider .moon { opacity: 1; }
+    #closeSettings { background-color: #800000; color: #FFF4E6; padding: 12px 25px; border: none; border-radius: 10px; font-size: 1.1em; font-weight: 600; cursor: pointer; width: 100%; transition: 0.3s; }
+    #closeSettings:hover { background-color: #a00000; transform: scale(1.03); }
+    #addStudentForm { flex-direction: column; text-align: center; }
+    .add-student-card { background-color: #800000; color: #FFF4E6; padding: 40px; border-radius: 20px; width: 80%; max-width: 600px; display: flex; flex-direction: column; gap: 15px; }
+    .add-student-card input, .add-student-card select { padding: 12px; border-radius: 10px; border: none; font-size: 1em; }
+    .section-card { background:#ffffff; border:2px solid #800000; padding:15px; margin:10px auto; border-radius:12px; text-align:center; font-weight:700; font-size:1.2em; color:#800000; cursor:pointer; transition:0.2s; width:180px; }
+    .section-card:hover { background:#800000; color:#FFF4E6; transform:scale(1.03); }
+    .section-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .section-table td { padding: 15px; background: #FFF4E6; color: #800000; font-weight: 600; border-radius: 10px; cursor: pointer; margin: 8px 0; }
+    .section-table td:hover { background: #f2d8c3; transform: scale(1.03); transition: 0.2s; }
+    .section-item { padding: 15px; background: #FFF4E6; color: #800000; font-weight: 600; border-radius: 10px; cursor: pointer; text-align:center; }
+    .section-item:hover { background:#f2d8c3; transform:scale(1.03); transition:0.2s; }
+    .section-master-card { background:#fff; border:2px solid #800000; border-radius:15px; padding:30px; margin:40px auto; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; width:90%; max-width:900px; }
+    .section-columns { display:flex; justify-content:center; align-items:flex-start; width:100%; max-width:800px; margin:0 auto; gap:60px; text-align:center; }
+    .col { flex:1; }
+    .divider { width:2px; background:#800000; border-radius:2px; }
+    .grade-title { text-align:center; width:100%; font-size:1.4em; font-weight:700; color:#800000; margin-bottom:10px; }
+    .section-title { text-align:center; font-size:2em; color:#800000; font-weight:700; }
+    .divider-line { width: 100%; height: 2px; background-color: #800000; margin: 10px 0 20px 0; }
+
+    .section-link {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        background-color: #800000 !important;
+        color: #FFF4E6 !important;
+        font-weight: 700;
+        font-size: 1.2em;
+        width: 200px;
+        height: 55px;
+        border-radius: 999px;
+        text-align: center;
+        cursor: pointer;
+        transition: 0.25s ease;
+        box-shadow: 0 4px 10px rgba(128, 0, 0, 0.25);
+    }
+
+    .section-link:hover { background-color: #a00000 !important; transform: translateY(-2px); }
+    #grade11Sections, #grade12Sections { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+    .sfo-dashboard { display: none; flex-direction: column; align-items: center; }
+    .addStudentBtnContainer { display:flex; justify-content:center; gap:20px; margin-top:5px; }
+    .addStudentBtn { background:white; color:black; padding:12px 30px; border:none; border-radius:40px; font-weight:600; cursor:pointer; transition:0.3s; }
+    .addStudentBtn:hover { transform:scale(1.05); background:#f2f2f2; }
+    /* small responsive */
+    @media (max-width:900px){ header{padding:15px 25px} .hero-card{padding:60px 20px} }
+
+.acc-btn {
+    background-color: #ffffff;
+    color: #800000;
+    font-size: 1.1em;
+    font-weight: 600;
+    padding: 12px 28px;
+    border: 2px solid #800000;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: 0.25s;
+    width: auto;
+}
+.acc-btn:hover {
+    background-color: #f2f2f2;
+    transform: scale(1.05);
+}
+.addAccountBtnContainer {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 15px;
+}
+
+/* quick utility */
+.hidden { display:none !important; }
+
+.btnA {
+  padding:10px 18px;
+  border-radius:999px;
+  border:2px solid #800000;
+  background:white;
+  color:#800000;
+  font-weight:700;
+  cursor:pointer;
+}
+/* Splash Screen *//* Splash Screen Enhancements */
+#splashScreen {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999999999;
+}
+
+.splash-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+#splashScreen img {
+    max-width: 75%;
+    max-height: 75%;
+    animation: pulse 1.8s infinite ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.85; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+#typewriterText {
+    color: #ffffff;
+    font-size: 1.3em;       
+    margin-top: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    border-right: 2px solid white;
+    display: inline-block;
+    border-right: 2px solid white;
+    animation: typing 3.5s steps(50) forwards 0.5s,
+               blink 0.3s step-end infinite;
+}
+
+@keyframes typing {
+    from { width: 0ch; }
+    to { width: 36ch; }
+}
+
+@keyframes blink {
+    0% { border-color: white; }
+    50% { border-color: transparent; }
+    100% { border-color: white; }
+}
+  </style>
+  <style>
+   .autoHideModal button{display:none !important;}
+  
+
+/* Parent dashboard instruction box */
+.parent-instruction-box{
+  width:100%;
+  max-width:900px;
+  margin:20px auto 10px auto;
+  padding:18px 24px;
+  border:2px solid #800000;
+  border-radius:16px;
+  background:#fff4e6;
+  box-shadow:0 6px 16px rgba(128,0,0,0.15);
+  text-align:center;
+}
+.parent-instruction-box p{
+  margin:0;
+  color:#800000;
+  font-size:1.25em;
+  font-weight:700;
+  line-height:1.5;
+}
+
+
+
+/* ==============================
+   Mobile / Tablet Responsiveness
+   ============================== */
+
+/* Prevent horizontal scrolling issues */
+html, body { max-width: 100%; overflow-x: hidden; }
+
+/* Make main sections breathe on small screens */
+@media (max-width: 900px){
+  header{ padding: 15px 20px !important; }
+  header h1{ font-size: 1.9em !important; }
+  nav a{ margin: 0 10px !important; font-size: 1em !important; }
+
+  section{ padding: 30px 14px !important; }
+
+  /* Parent dashboard spacing */
+  #parentDashboard{ padding: 30px 14px !important; }
+
+  /* Instruction box scales */
+  .parent-instruction-box{
+    max-width: 720px;
+    padding: 14px 16px;
+    border-radius: 14px;
+  }
+  .parent-instruction-box p{ font-size: 1.08em; }
+
+  /* Section list card */
+  .section-master-card{
+    width: 95% !important;
+    padding: 18px !important;
+    margin: 18px auto !important;
+  }
+
+  /* Stack grade columns */
+  .section-columns{
+    flex-direction: column !important;
+    gap: 18px !important;
+    align-items: stretch !important;
+    max-width: 100% !important;
+  }
+  .divider{ display:none !important; }
+
+  /* Buttons wrap nicely */
+  .dashboard-buttons{ gap: 12px !important; }
+  .dash-btn{ width: 100% !important; max-width: 320px; }
+
+  /* Make tables scroll on small screens */
+  table{ display:block; width:100% !important; overflow-x:auto !important; -webkit-overflow-scrolling: touch; }
+  thead, tbody, tr { width: 100%; }
+}
+
+/* Smaller phones */
+@media (max-width: 520px){
+  .hero-card{ width: 95% !important; padding: 45px 16px !important; }
+  .hero-card h2{ font-size: 2.4em !important; }
+  .hero-card p{ font-size: 1.1em !important; }
+  .hero-card button{ width: 100% !important; font-size: 1.15em !important; }
+
+  .role-card{ width: 95% !important; padding: 45px 16px !important; }
+  .role-buttons button{ width: 100% !important; padding: 18px 14px !important; font-size: 1.2em !important; }
+
+  .login-card{ width: 95% !important; padding: 45px 18px !important; }
+
+  /* Parent filter selects: full width */
+  #parentFilterBar > div{ width: 100% !important; }
+  #parentFilterBar select{
+    flex: 1 1 100% !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #parentSectionSearch{
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .section-link{
+    width: 100% !important;
+    max-width: 320px !important;
+  }
+}
+
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+  emailjs.init("utJXfO7LmB68b_KCR");
+</script>
+ </head>
+ <body>
+  <!-- Splash Screen -->
+  <div id="splashScreen">
+   <div class="splash-content">
+    <img alt="Logo" src="https://i.imgur.com/DTZFTNl.png"/>
+    <p id="typewriterText">
+     A Student Monitoring and Reporting Tool
+    </p>
+   </div>
+  </div>
+  <header>
+   <h1>
+    VTrack
+   </h1>
+   <nav>
+    <a id="settingsBtn">
+     Settings
+    </a>
+   </nav>
+  </header>
+  <section class="active" id="welcomeScreen">
+   <div class="hero-card">
+    <h2>
+     Welcome to VTrack
+    </h2>
+    <p>
+     A "SMART" Tool for Strengthened Parent-School Collaboration.
+    </p>
+    <button id="startBtn">
+     Start
+    </button>
+   </div>
+  </section>
+  <section id="roleSelection">
+   <div class="role-card">
+    <h2>
+     Select Your Role
+    </h2>
+    <div class="role-buttons">
+     <button id="parentRole">
+      Parent
+     </button>
+    </div>
+   </div>
+   <div class="back-text" id="backToWelcome">
+    Back
+   </div>
+  </section>
+  <section id="loginScreen">
+   <div class="login-card">
+    <h2 id="loginTitle">
+     Teacher Login
+    </h2>
+    <input id="username" placeholder="Email" type="text"/>
+    <input id="password" placeholder="Password" type="password"/>
+        <button id="loginBtn">
+     Login
+    </button>
+    <div id="resetPassword" style="margin-top:10px; color:#FFF4E6; cursor:pointer; text-decoration:underline;">Forgot Password?</div>
+   </div>
+   <div class="back-text" id="backToRoles">
+    Back
+   </div>
+  </section>
+<!-- RESET PASSWORD POPUP -->
+<div id="forgotPasswordModal" 
+     style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45);
+            justify-content:center; align-items:center; z-index:99999;">
+  <div style="background:white; padding:25px; width:90%; max-width:350px;
+              border-radius:15px; text-align:center; border:2px solid #800000;">
+    <h2 style="color:#800000; margin-bottom:15px;">Reset Password</h2>
+    <input id="forgotPasswordEmail" placeholder="Enter your email..."
+           style="width:100%; padding:12px; border:2px solid #800000; border-radius:10px; font-size:1em;"/>
+    <p id="forgotErrorMessage" style="color:#B00020; font-weight:600; margin-top:5px; display:none;"></p>
+
+    <div style="display:flex; justify-content:center; gap:12px; margin-top:20px;">
+      <button id="forgotCancelBtn" style="padding:10px 20px; background:#777; color:white; border:none; border-radius:10px;">Cancel</button>
+      <button id="forgotSubmitBtn" style="padding:10px 20px; background:#800000; color:white; border:none; border-radius:10px;">Reset Password</button>
+    </div>
+  </div>
+</div>
+
+  <section id="sfoLoginScreen">
+   <div class="login-card">
+    <h2>
+     SFO Login
+    </h2>
+    <input id="sfoEmail" placeholder="Email" type="text"/>
+    <input id="sfoPassword" placeholder="Password" type="password"/>
+    <button id="sfoLoginBtn">
+     Login
+    </button>
+   </div>
+   <div class="back-text" id="backToTeacherLogin">
+    Back
+   </div>
+  </section>
+  <section class="sfo-dashboard" id="sfoDashboard">
+   <div style="width:100%; text-align:center;">
+    <h1 id="dashboardHeader" style="font-size:3em; color:#800000;">
+     SFO Dashboard
+    </h1>
+   </div>
+   <div class="dashboard-buttons" style="margin-top:2px;">
+    <button class="dash-btn" id="createAccBtn">
+     Create Account
+    </button>
+    <button class="dash-btn" id="addStudentBtn">
+     Add Student
+    </button>
+    <button class="dash-btn" id="logoutBtn">
+     Logout
+    </button>
+   </div>
+   <div style="width:100%; display:flex; justify-content:center; margin-top:5px;">
+    <input class="search-bar" placeholder="Search student..." type="text"/>
+   </div>
+   <div class="section-master-card">
+    <div class="section-title">
+     <div class="section-title">
+      Section List
+     </div>
+     <div class="divider-line">
+     </div>
+    </div>
+    <div class="section-columns">
+     <div class="col">
+      <h3 class="grade-title">
+       Grade 11
+       <div class="divider-line">
+       </div>
+      </h3>
+      <div id="grade11Sections">
+      </div>
+     </div>
+     <div class="divider">
+     </div>
+     <div class="col">
+      <h3 class="grade-title">
+       Grade 12
+       <div class="divider-line">
+       </div>
+      </h3>
+      <div id="grade12Sections">
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+  <section id="studentListDashboard" style="display:none; flex-direction:column; padding:60px;">
+   <h1 id="sectionTitle" style="color:#800000;">
+   </h1>
+   <div style="width:100%; max-width:500px; margin:8px auto 18px; text-align:center; position:relative;">
+    <div style="display:inline-block; position:relative;">
+     <button class="btnA" id="exportBtn">
+      Export ▾
+     </button>
+     <button class="btnA" id="showAllViolationsBtn">
+      Show All Violations
+     </button>
+     <button class="btnA" id="assignAdviserBtn">
+      Assign Adviser
+     </button>
+     <input id="studentSearchInput" placeholder="Search student..." style="width:100%; max-width:500px; margin:15px auto; padding:12px; border:2px solid #800000; border-radius:12px; font-size:1.1em; display:block;" type="text"/>
+     <div id="exportMenu" style="display:none; position:absolute; left:0; top:100%; background:white; border:1px solid #ddd; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.12); min-width:140px; z-index:200;">
+      <div class="exportItem" data-format="pdf" style="padding:10px 12px; cursor:pointer;">
+       PDF
+      </div>
+      <div class="exportItem" data-format="excel" style="padding:10px 12px; cursor:pointer;">
+       Excel
+      </div>
+     </div>
+    </div>
+   </div>
+   <table style="width:100%; border-collapse:collapse; margin-top:5px;" text-align:center;="">
+    <thead>
+     <tr style="background:#800000; color:white;">
+      <th style="padding:10px; text-align:center;">
+       Full Name
+      </th>
+      <th style="padding:10px; text-align:center;">
+       Grade
+      </th>
+      <th style="padding:10px; text-align:center;">
+       Section
+      </th>
+      <th style="padding:10px; text-align:center;">
+       Parent Email
+      </th>
+      <th style="padding:10px; text-align:center;">
+       Password
+      </th>
+      <th style="padding:10px; text-align:center;">
+       Actions
+      </th>
+     </tr>
+    </thead>
+    <tbody id="studentList">
+    </tbody>
+   </table>
+   <div id="violationPagination" style="text-align:center;margin-top:15px;">
+   </div>
+   <div id="studentPagination" style="text-align:center;margin-top:15px;">
+   </div>
+   <button id="backToSFO" style="margin-top:5px;padding:12px 25px;background:#800000;color:white;border:none;border-radius:8px;width:200px;cursor:pointer;">
+    Back
+   </button>
+  </section>
+  <section id="violationViewerScreen" style="display:none; width:100%; padding:20px;">
+   <div class="viewer-container" style="width:100%; max-width:1100px; margin:0 auto;">
+    <div style="width:100%; margin:20px 0; text-align:center; display:flex; justify-content:center; gap:10px;">
+     <input id="violationSearchBar" placeholder="Search violations..." style="width:60%; padding:12px; border:2px solid #800000; border-radius:12px; font-size:1.1em;" type="text"/>
+     <div style="position:relative; display:inline-block;">
+      <button id="violationExportBtn" style="padding:12px 20px; border-radius:12px; border:2px solid #800000; background:white; color:#800000; font-weight:700; cursor:pointer;">
+       Export ▾
+      </button>
+      <button id="showAnalyticsBtn" style="padding:12px 20px; border-radius:12px; border:2px solid #800000;
+                   background:white; color:#800000; font-weight:700; cursor:pointer;">
+       Show Analytics
+      </button>
+      <div id="violationExportMenu" style="display:none; position:absolute; right:0; top:100%; background:white; border:1px solid #ddd; border-radius:8px; box-shadow:0 6px 18px rgba(0,0,0,0.12); min-width:130px; z-index:200;">
+       <div class="violExportItem" data-format="pdf" style="padding:10px 12px; cursor:pointer;">
+        PDF
+       </div>
+       <div class="violExportItem" data-format="excel" style="padding:10px 12px; cursor:pointer;">
+        Excel
+       </div>
+      </div>
+     </div>
+    </div>
+    <!-- Adviser Info Box for Parent View -->
+    <div id="parentAdviserBox" style="display:none; width:100%; max-width:700px; margin:10px auto 15px auto;
+            padding:14px; border-radius:12px; border:2px solid #800000;
+            background:#fff4e6; color:#800000; font-weight:600;">
+     Loading adviser information...
+    </div>
+    <div style="width:100%; background:#800000; color:white; text-align:center; padding:15px 0; font-size:1.4rem; font-weight:700; border-radius:6px; margin-bottom:20px;">
+     Violation Records
+    </div>
+    <table border="1" cellpadding="8" cellspacing="0" style="width:100%; margin-top:5px;">
+     <thead>
+      <tr>
+       <th>
+        Name
+       </th>
+       <th>
+        Violation
+       </th>
+       <th>
+        Date
+       </th>
+       <th>
+        Time
+       </th>
+       <th>
+        Day
+       </th>
+       <th>
+        Reported By
+       </th>
+      </tr>
+     </thead>
+     <tbody id="violationTableBody">
+     </tbody>
+    </table>
+    <div style="width:100%; text-align:center; margin-top:25px;">
+     <button id="backViolationPage" style="padding:12px 35px; background:#800000; color:white; border:none; border-radius:10px; cursor:pointer; font-size:1.2em; font-weight:600;">
+      Back
+     </button>
+    </div>
+   </div>
+  </section>
+  <div aria-hidden="true" class="settings-overlay" id="settingsOverlay" role="dialog">
+   <div class="settings-card" role="document">
+    <h3>
+     Settings
+    </h3>
+    <p>
+     Dark Mode
+    </p>
+    <label class="toggle-switch">
+     <input id="darkToggle" type="checkbox"/>
+     <span class="slider">
+      <span class="sun">
+       ☀️
+      </span>
+      <span class="moon">
+       🌙
+      </span>
+     </span>
+    </label>
+    <br/>
+    <br/>
+    <button id="closeSettings">
+     Close
+    </button>
+   </div>
+  </div>
+  <div class="autoHideModal" id="successModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:9999;">
+   <div style="background:white; padding:30px; border-radius:15px; text-align:center; width:300px; border:2px solid #800000;">
+    <h3 id="successModalTitle" style="color:#800000; font-weight:700;">
+     Successfully completed action.
+    </h3>
+    <button id="closeSuccessModal" style="margin-top:5px; padding:10px 20px; background:#800000; color:white; border:none; border-radius:20px; cursor:pointer;">
+     OK
+    </button>
+   </div>
+  </div>
+  <div id="logoutModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:350px; border-radius:15px; text-align:center;">
+    <h2 style="color:#800000; margin-bottom:20px;">
+     Are you sure you want to logout?
+    </h2>
+    <div style="display:flex; justify-content:center; gap:15px;">
+     <button id="confirmLogout" style="padding:10px 20px; background:#800000; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600;">
+      Yes
+     </button>
+     <button id="cancelLogout" style="padding:10px 20px; background:#555; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600;">
+      No
+     </button>
+    </div>
+   </div>
+  </div>
+  <div id="removeConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:350px; border-radius:15px; text-align:center;">
+    <h2 style="color:#800000; margin-bottom:20px;">
+     Are you sure you want to remove this student?
+    </h2>
+    <div style="display:flex; justify-content:center; gap:15px;">
+     <button id="confirmRemoveStudent" style="padding:10px 25px; background:#800000; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600;">
+      Yes
+     </button>
+     <button id="cancelRemoveStudent" style="padding:10px 25px; background:#555; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600;">
+      No
+     </button>
+    </div>
+   </div>
+  </div>
+  <div id="reportOverlay" style="display:none; position:fixed; inset:0; backdrop-filter:blur(6px); background:rgba(0,0,0,0.4); justify-content:center; align-items:center; z-index:9999;">
+   <div style="background:white; padding:30px; border-radius:15px; width:90%; max-width:400px; text-align:center;">
+    <h2 style="color:#800000; margin-bottom:20px;">
+     Report Violation
+    </h2>
+    <select id="violationType" style="width:100%; padding:12px; font-size:1em; border:2px solid #800000; border-radius:10px;">
+     <option value="Late">
+      Late
+     </option>
+     <option value="Absent">
+      Absent
+     </option>
+     <option value="Cutting Class">
+      Cutting Class
+     </option>
+     <option value="Improper Uniform">
+      Improper Uniform
+     </option>
+     <option value="Others">
+      Others (Specify)
+     </option>
+    </select>
+    <input id="otherViolationInput" placeholder="Specify violation..." style="display:none; width:100%; margin-top:15px; padding:12px; border-radius:10px; border:1px solid #800000; text-align:center;"/>
+    <div style="display:flex; justify-content:space-between; margin-top:5px;">
+     <button id="closeReport" style="padding:12px 25px; background:#800000; color:white; border:none; border-radius:10px; cursor:pointer;">
+      Back
+     </button>
+     <button id="submitReport" style="padding:12px 25px; background:#007B00; color:white; border:none; border-radius:10px; cursor:pointer;">
+      Submit
+     </button>
+    </div>
+   </div>
+  </div>
+  <div class="autoHideModal" id="reportSuccessModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.35); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:30px; width:90%; max-width:380px; border-radius:15px; text-align:center;">
+    <h2 style="color:#800000; margin-bottom:20px; font-size:1.6em;">
+     Reported Successfully!
+    </h2>
+    <button id="reportSuccessOk" style="margin-top:2px; padding:12px 35px; background:#800000; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600; font-size:1.1em;">
+     OK
+    </button>
+   </div>
+  </div>
+  <div id="exportConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:22px; width:90%; max-width:380px; border-radius:12px; text-align:center; border:2px solid #800000;">
+    <h3 id="exportConfirmTitle" style="color:#800000; margin-bottom:18px;">
+     Are you sure?
+    </h3>
+    <div style="display:flex; justify-content:center; gap:12px;">
+     <button id="exportConfirmYes" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px; cursor:pointer;">
+      Yes
+     </button>
+     <button id="exportConfirmNo" style="padding:10px 18px; background:#777; color:white; border:none; border-radius:8px; cursor:pointer;">
+      No
+     </button>
+    </div>
+   </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js">
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+  </script>
+  <section id="parentDashboard" style="display:none; flex-direction:column; padding:60px; text-align:center;">
+   <h1 style="color:#800000; font-size:3em;">
+    Parent Access Dashboard
+   </h1>
+   <div class="parent-instruction-box">
+  <p>Select the grade level and section of your student to view their violation records! Or select a strand to show the section list table!</p>
+</div>
+     <button id="parentBackBtn"
+        style="margin-top:20px; padding:12px 25px; background:#800000;
+               color:white; border:none; border-radius:10px; cursor:pointer;
+               font-size:1.2em; font-weight:600; width:200px;">
+    Back
+</button>
+
+<div id="parentFilterBar" style="width:100%; display:flex; justify-content:center; margin-top:18px;">
+  <div style="width:90%; max-width:700px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <select id="parentGradeSelect" style="flex:1; min-width:180px; max-width:340px; padding:12px 14px; border-radius:10px; border:2px solid #800000; font-size:1.05em; font-weight:600; color:#800000; background:#fff;">
+      <option value="">Grade</option>
+      <option value="11">Grade 11</option>
+      <option value="12">Grade 12</option>
+    </select>
+
+    <select id="parentStrandSelect" style="flex:1; min-width:180px; max-width:340px; padding:12px 14px; border-radius:10px; border:2px solid #800000; font-size:1.05em; font-weight:600; color:#800000; background:#fff;">
+      <option value="">Select Strand</option>
+      <option value="STEM">STEM</option>
+      <option value="HUMSS">HUMSS</option>
+      <option value="ABM">ABM</option>
+      <option value="TVL-ICT">TVL-ICT</option>
+      <option value="TVL-HE">TVL-HE</option>
+      <option value="TVL-TS">TVL-TS</option>
+      <option value="TVL-AD">TVL-AD</option>
+    </select>
+
+    <select id="parentSectionSelect" style="flex:1; min-width:180px; max-width:340px; padding:12px 14px; border-radius:10px; border:2px solid #800000; font-size:1.05em; font-weight:600; color:#800000; background:#fff;">
+      <option value="">Section</option>
+    </select>
+  </div>
+</div>
+
+<div style="width:100%; display:flex; justify-content:center; margin-top:15px;"><input id="parentSectionSearch" 
+       type="text" 
+       placeholder="Search section..."
+       style="
+         width: 90%;
+         max-width: 700px;
+         padding: 12px 20px;
+         border-radius: 999px;
+         border: 2px solid #800000;
+         font-size: 1.1em;
+         font-weight: 600;
+         color: #800000;
+         outline: none;
+         box-shadow: 0 4px 10px rgba(128, 0, 0, 0.15);
+         transition: 0.25s ease;
+       ">
+</div>
+   <div class="section-master-card" style="background:#fff; border:2px solid #800000; border-radius:15px; padding:25px; margin-top:30px; text-align:center; width:100%; max-width:900px;">
+    <h2 style="color:#800000; font-size:2em; font-weight:700;">
+     Section List
+    </h2>
+    <div class="divider-line" style="width:100%; height:2px; background:#800000; margin:15px 0;">
+    </div>
+    
+    <div class="section-columns" style="display:flex; justify-content:center; align-items:flex-start; width:100%; max-width:800px; margin:0 auto; gap:60px; text-align:center;">
+      <div class="col" style="flex:1;">
+        <h3 class="grade-title" style="text-align:center; width:100%; font-size:1.4em; font-weight:700; color:#800000; margin-bottom:10px;">
+          Grade 11
+          <div class="divider-line" style="width:100%; height:2px; background:#800000; margin:10px 0 20px 0;"></div>
+        </h3>
+        <div id="parentG11" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;"></div>
+      </div>
+      <div class="divider" style="width:2px; background:#800000; border-radius:2px;"></div>
+      <div class="col" style="flex:1;">
+        <h3 class="grade-title" style="text-align:center; width:100%; font-size:1.4em; font-weight:700; color:#800000; margin-bottom:10px;">
+          Grade 12
+          <div class="divider-line" style="width:100%; height:2px; background:#800000; margin:10px 0 20px 0;"></div>
+        </h3>
+        <div id="parentG12" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:12px;"></div>
+      </div>
+    </div>
+    
+   </div>
+  </section>
+  <div id="parentNameModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45);
+            justify-content:center; align-items:center; z-index:999999;">
+   <div style="background:white; padding:25px; width:90%; max-width:350px;
+                border-radius:15px; text-align:center; border:2px solid #800000;">
+    <h2 style="color:#800000; margin-bottom:15px;">
+     Enter Student Name
+    </h2>
+    <input id="parentStudentNameInput" placeholder="Search a student..." style="width:100%; padding:12px; border:2px solid #800000;
+                      border-radius:10px; font-size:1em;"/>
+    <input id="parentPasswordInput" placeholder="Enter password..." style="width:100%; padding:12px; border:2px solid #800000;
+                      border-radius:10px; font-size:1em; margin-top:5px;" type="password"/>
+    <div style="display:flex; justify-content:center; gap:12px; margin-top:20px;">
+     <button id="parentNameCancelBtn" style="padding:10px 20px; background:#777; color:white;
+                           border:none; border-radius:10px; cursor:pointer;">
+      Cancel
+     </button>
+     <button id="parentNameSubmitBtn" style="padding:10px 20px; background:#800000; color:white;
+                           border:none; border-radius:10px; cursor:pointer;">
+      Submit
+     </button>
+    </div>
+   </div>
+  </div>
+  <script type="module">
+   // ---------------- FIREBASE INITIALIZATION ----------------
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, setDoc, doc, deleteDoc,
+  getDocs, query, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCQ0q0erzbfcjTUpZoN1pEtyUJwJk66UDA",
+  authDomain: "v-track-12d75.firebaseapp.com",
+  projectId: "v-track-12d75",
+  storageBucket: "v-track-12d75.firebasestorage.app",
+  messagingSenderId: "405616823986",
+  appId: "1:405616823986:web:54b3f431e46537d1a783ab",
+  measurementId: "G-XHM2ZRCRBV"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+
+// Ensure parents can read required collections (uses Anonymous Auth if enabled in Firebase)
+async function ensureParentReadAuth() {
+  try {
+    if (!auth.currentUser) {
+      await signInAnonymously(auth);
+    }
+    return true;
+  } catch (e) {
+    console.warn("Anonymous auth unavailable or blocked:", e);
+    return false;
+  }
+}
+
+// Expose parent auth helper for non-module scripts
+window.ensureParentReadAuth = ensureParentReadAuth;
+
+// expose some helpers for older non-module code blocks that expect window.collection etc.
+// NOTE: these are not the same functions as module-imported ones, but we keep references for legacy code.
+window.db = db;
+window.firebaseModule = { collection, addDoc, setDoc, doc, deleteDoc, getDocs, query, where, serverTimestamp };
+
+// helper to get elements safely
+const el = id => document.getElementById(id);
+const setVisible = (id, show) => { const e = el(id); if (e) e.style.display = show ? "flex" : "none"; };
+
+// ---------------- UI Helpers ----------------
+function showSection(targetEl) {
+  document.querySelectorAll("section").forEach(sec => { sec.classList.remove("active"); sec.style.display = "none"; });
+  if (!targetEl) return;
+  targetEl.classList.add("active");
+  targetEl.style.display = "flex";
+
+  // If Parent Dashboard is opened, ensure Anonymous Auth then load sections
+  try {
+    if (targetEl && targetEl.id === "parentDashboard") {
+      Promise.resolve(window.ensureParentReadAuth ? window.ensureParentReadAuth() : true)
+        .then(() => { if (window.loadParentSections) window.loadParentSections(); });
+    }
+  } catch (e) { console.warn('Parent dashboard auto-load failed', e); }
+  window.scrollTo(0,0);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    window.addEventListener("load", () => {
+        setTimeout(() => {
+            const splash = document.getElementById("splashScreen");
+            if (splash) splash.style.display = "none";
+        }, 5000);
+    });
+    const startBtn = el("startBtn");
+    const headerLogin = el("headerLogin");
+    const settingsBtn = el("settingsBtn");
+    const closeSettingsBtn = el("closeSettings");
+    const backToWelcome = el("backToWelcome");
+    const teacherRole = el("teacherRole");
+    const parentRole = el("parentRole");
+    const haveAccountBtn = el("haveAccountBtn");
+    const backToTeacherLogin = el("backToTeacherLogin");
+    const backToRoles = el("backToRoles");
+    const darkToggle = el("darkToggle");
+
+    startBtn?.addEventListener("click", () => { showSection(el("parentDashboard")); setTimeout(() => window.loadParentSections?.(), 300); });
+    headerLogin?.addEventListener("click", () => showSection(el("roleSelection")));
+    settingsBtn?.addEventListener("click", () => el("settingsOverlay").style.display = "flex");
+    closeSettingsBtn?.addEventListener("click", () => el("settingsOverlay").style.display = "none");
+}); 
+  // guard element bindings
+  const startBtn = el("startBtn");
+  const headerLogin = el("headerLogin");
+  const backToWelcome = el("backToWelcome");
+  const teacherRole = el("teacherRole");
+  const haveAccountBtn = el("haveAccountBtn");
+  const backToTeacherLogin = el("backToTeacherLogin");
+  const backToRoles = el("backToRoles");
+  const settingsBtn = el("settingsBtn");
+  const closeSettingsBtn = el("closeSettings");
+  const darkToggle = el("darkToggle");
+
+  startBtn && startBtn.addEventListener("click", () => { showSection(el("parentDashboard")); setTimeout(() => window.loadParentSections?.(), 300); });
+  headerLogin && headerLogin.addEventListener("click", () => showSection(el("roleSelection")));
+  backToWelcome && backToWelcome.addEventListener("click", () => showSection(el("welcomeScreen")));
+  
+  const parentRole = el("parentRole");
+  parentRole && parentRole.addEventListener("click", () => {
+    showSection(el("parentDashboard"));
+    setTimeout(() => window.loadParentSections?.(), 300);
+});
+const parentBackBtn = document.getElementById("parentBackBtn");
+if (parentBackBtn) {
+    parentBackBtn.addEventListener("click", () => {
+        showSection(document.getElementById("roleSelection"));
+    });
+}
+  teacherRole && teacherRole.addEventListener("click", () => showSection(el("loginScreen")));
+  haveAccountBtn && haveAccountBtn.addEventListener("click", () => showSection(el("sfoLoginScreen")));
+  backToTeacherLogin && backToTeacherLogin.addEventListener("click", () => showSection(el("loginScreen")));
+  backToRoles && backToRoles.addEventListener("click", () => showSection(el("roleSelection")));
+
+  settingsBtn && settingsBtn.addEventListener("click", () => {
+    const overlay = el("settingsOverlay");
+    if (overlay) { overlay.style.display = "flex"; overlay.setAttribute("aria-hidden","false"); }
+  });
+  closeSettingsBtn && closeSettingsBtn.addEventListener("click", ()=> {
+    const overlay = el("settingsOverlay");
+    if (overlay) { overlay.style.display = "none"; overlay.setAttribute("aria-hidden","true"); }
+  });
+  // click outside to close settings overlay
+  const settingsOverlay = el("settingsOverlay");
+  settingsOverlay && settingsOverlay.addEventListener("click", (e)=> { if (e.target === settingsOverlay) { settingsOverlay.style.display = "none"; settingsOverlay.setAttribute("aria-hidden","true"); } });
+
+  if (localStorage.getItem("vtrack-dark")==="true") { document.body.classList.add("dark-mode"); if (darkToggle) darkToggle.checked = true; }
+  darkToggle && darkToggle.addEventListener("change", () => { document.body.classList.toggle("dark-mode", darkToggle.checked); localStorage.setItem("vtrack-dark", darkToggle.checked); });
+
+  // account/create
+  const openAddAccountBtn = el("openAddAccountBtn");
+  openAddAccountBtn && openAddAccountBtn.addEventListener("click", ()=> showSection(el("addAccountForm")));
+
+  const accCreateBtn = el("accCreateBtn");
+  accCreateBtn && accCreateBtn.addEventListener("click", async ()=> {
+    const email = (el("accEmail") && el("accEmail").value || "").trim();
+    const password = (el("accPassword") && el("accPassword").value || "").trim();
+    const role = (el("accRole") && el("accRole").value) || "";
+    if (!email || !password || !role) { document.getElementById("successMessage").innerText = "Please fill in all account fields."; document.getElementById("successModal").style.display="flex"; return; }
+    if (password.length < 6) { document.getElementById("successMessage").innerText = "Password must be at least 6 characters."; document.getElementById("successModal").style.display="flex"; return; }
+    try {
+      const uc = await createUserWithEmailAndPassword(auth, email, password);
+      await setDoc(doc(db, "admin", uc.user.uid), { email, role, createdAt: new Date() });
+      document.getElementById("successMessage").innerText = "Successfully Created the Account!";
+      document.getElementById("successModal").style.display="flex";
+      showSection(el("sfoDashboard"));
+    } catch (err) {
+      console.error(err);
+      document.getElementById("successMessage").innerText = "Error creating account.";
+      document.getElementById("successModal").style.display="flex";
+    }
+  });
+
+  // SFO login
+  const sfoLoginBtn = el("sfoLoginBtn");
+  sfoLoginBtn && sfoLoginBtn.addEventListener("click", async ()=> {
+    const loader=document.getElementById("whiteScreenLoader");
+    if(loader){loader.style.display="block";loader.style.opacity="1";}
+setTimeout(()=>{ loader.style.opacity="0"; loader.style.display="none"; },4000);
+
+    const email = (el("sfoEmail") && el("sfoEmail").value || "").trim();
+    const password = (el("sfoPassword") && el("sfoPassword").value || "").trim();
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      showSection(el("sfoDashboard"));
+      await loadSections();
+    } catch (err) {
+      console.error(err);
+      document.getElementById("successMessage").innerText = "Login failed.";
+      document.getElementById("successModal").style.display="flex";
+    }
+  });
+
+
+  // Teacher login (role-aware single dashboard - Option C)
+  const loginBtn = el("loginBtn");
+  if (loginBtn) loginBtn.addEventListener("click", async ()=> {
+    const loader=document.getElementById("whiteScreenLoader");
+    if(loader){loader.style.display="block";loader.style.opacity="1";}
+    setTimeout(()=>{ if(loader){ loader.style.opacity="0"; loader.style.display="none"; } },4000);
+
+    const email = (el("username") && el("username").value || "").trim();
+    const password = (el("password") && el("password").value || "").trim();
+    if (!email || !password) {
+      document.getElementById("successMessage").innerText = "Please enter email and password.";
+      document.getElementById("successModal").style.display="flex";
+      return;
+    }
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+
+      // determine role from admin collection (query by email)
+      let role = "";
+      try {
+        const q = query(collection(db, "admin"), where("email", "==", email));
+        const snap = await getDocs(q);
+        
+      if (snap.empty) { console.warn("No students found in Firestore collection: students"); }
+if (!snap.empty && snap.docs[0]) {
+          role = snap.docs[0].data().role || "";
+window.currentUserRole = role.toLowerCase();
+        }
+      } catch(err) {
+        console.warn("Could not determine role, defaulting to teacher-safe view", err);
+      }
+
+      // show dashboard (single dashboard shared between roles)
+      showSection(el("sfoDashboard"));
+
+      // Role-based controls: if teacher -> hide admin-only buttons
+
+      // Hide Assign Adviser button for teachers
+      const assignBtn = el("assignAdviserBtn");
+      if (assignBtn) {
+          if (role.toLowerCase() === "teacher") {
+              assignBtn.style.display = "none";
+          } else {
+              assignBtn.style.display = "inline-block";
+          }
+      }
+
+      // Update dashboard header based on role
+      const dh = document.getElementById("dashboardHeader");
+      if (dh) {
+        if (role.toLowerCase() === "teacher" || role === "") {
+          dh.innerText = "Teacher Dashboard";
+        } else {
+          dh.innerText = "SFO Dashboard";
+        }
+      }
+      const createBtn = el("createAccBtn");
+      const addStudentBtn = el("addStudentBtn");
+      if (role.toLowerCase() === "teacher" || role === "") {
+        if (createBtn) createBtn.style.display = "none";
+        if (addStudentBtn) addStudentBtn.style.display = "none";
+      } else {
+        if (createBtn) createBtn.style.display = "inline-block";
+        if (addStudentBtn) addStudentBtn.style.display = "inline-block";
+      }
+
+      // Always show logout button (already present)
+      if (el("logoutBtn")) el("logoutBtn").style.display = "inline-block";
+
+      // Load sections (same as SFO) so teacher sees section list
+      try { await loadSections(); } catch(e){ console.warn("loadSections failed for teacher view", e); }
+
+    } catch (err) {
+      console.error(err);
+      // show generic login failed message (no alert about role)
+      document.getElementById("successMessage").innerText = "Login failed.";
+      document.getElementById("successModal").style.display="flex";
+    }
+  });
+
+
+  // add student
+  const addStudentBtn = el("addStudentBtn");
+  addStudentBtn && addStudentBtn.addEventListener("click", ()=> { document.getElementById("addStudentModal").style.display="flex"; });
+  const backToStudentList = el("backToStudentList");
+  backToStudentList && backToStudentList.addEventListener("click", ()=> showSection(el("sfoDashboard")));
+
+  const submitStudentBtn = el("submitStudentBtn");
+  submitStudentBtn && submitStudentBtn.addEventListener("click", async ()=> {
+    const fullname = (el("studentFullname") && el("studentFullname").value || "").trim();
+    const grade = (el("studentGrade") && el("studentGrade").value) || "";
+    const section = (el("studentSection") && el("studentSection").value || "").trim();
+    const parentEmail = (el("parentEmail") && el("parentEmail").value || "").trim();
+    const password = (el("studentPassword") && el("studentPassword").value || "").trim();
+    const relation = (el("studentRelation") && el("studentRelation").value || "").trim();
+    if (!fullname || !grade || !section || !parentEmail || !password || !relation) {
+      document.getElementById("successMessage").innerText = "Please fill up the form.";
+      document.getElementById("successModal").style.display="flex";
+      return;
+    }
+    try {
+      await addDoc(collection(db, "students"), { fullname, grade, section, parentEmail, password, relation, createdAt: new Date() });
+      // ---------------- SEND EMAIL TO PARENT AFTER ADDING STUDENT ----------------
+    try {
+        await emailjs.send(
+            "service_zbmz7we",
+            "template_qp3weea", {
+                student_name: fullname,
+                password: password,
+                grade: grade,
+                section: section,
+                to_email: parentEmail
+            }
+        );
+        console.log("✔ Add-Student Email Sent Successfully");
+    } catch (emailError) {
+        console.error("❌ Add-Student Email Error:", emailError);
+    }
+    // SHOW SUCCESS MODAL
+    document.getElementById("successMessage").innerText =
+        "Successfully Added the Student!";
+    document.getElementById("successModal").style.display = "flex";
+
+} catch (err) {
+    console.error(err);
+    document.getElementById("successMessage").innerText =
+        "Error adding student.";
+    document.getElementById("successModal").style.display = "flex";
+}
+  // logout modal
+  const logoutBtn = el("logoutBtn");
+  const cancelLogout = el("cancelLogout");
+  const confirmLogout = el("confirmLogout");
+  logoutBtn && logoutBtn.addEventListener("click", () => { const m = el("logoutModal"); if (m) m.style.display = "flex"; });
+  cancelLogout && cancelLogout.addEventListener("click", ()=> { const m = el("logoutModal"); if (m) m.style.display = "none"; });
+  confirmLogout && confirmLogout.addEventListener("click", ()=> { const m = el("logoutModal"); if (m) m.style.display = "none"; showSection(el("loginScreen")); });
+
+  // back from student list
+  const backToSFO = el("backToSFO");
+  backToSFO && backToSFO.addEventListener("click", ()=> showSection(el("sfoDashboard")));
+
+  // export UI toggle
+  const exportBtn = el("exportBtn");
+  const exportMenu = el("exportMenu");
+  exportBtn && exportBtn.addEventListener('click', ()=> { if (exportMenu) exportMenu.style.display = exportMenu.style.display === 'block' ? 'none' : 'block'; });
+  document.addEventListener('click', (e)=> { if (!exportBtn) return; if (!exportBtn.contains(e.target) && exportMenu && !exportMenu.contains(e.target)) exportMenu.style.display = 'none'; });
+
+  // export confirm
+  const exportItems = Array.from(document.querySelectorAll('.exportItem'));
+  const confirmModal = el("exportConfirmModal");
+  const confirmTitle = el("exportConfirmTitle");
+  const confirmYes = el("exportConfirmYes");
+  const confirmNo = el("exportConfirmNo");
+  let pendingFormat = null;
+
+  exportItems.forEach(it => it.addEventListener('click', (e)=> {
+    const fmt = it.dataset.format;
+    pendingFormat = fmt;
+    if (fmt === 'pdf') {
+      confirmTitle.innerText = 'Are you sure you want to Download Records as PDF?';
+    } else {
+      confirmTitle.innerText = 'Are you sure you want to Download Records as Excel File?';
+    }
+    if (confirmModal) confirmModal.style.display = 'flex';
+    if (exportMenu) exportMenu.style.display = 'none';
+  }));
+
+  confirmNo && confirmNo.addEventListener('click', ()=> { if (confirmModal) confirmModal.style.display = 'none'; pendingFormat = null; });
+
+  confirmYes && confirmYes.addEventListener('click', async ()=> {
+    if (confirmModal) confirmModal.style.display = 'none';
+    if (!pendingFormat) return;
+    // collect rows
+    const rows = Array.from(document.querySelectorAll('#studentList tr')).filter(r => r.style.display !== 'none' && r.getAttribute('data-id'));
+    if (rows.length === 0) { document.getElementById('successMessage').innerText='No records to export.'; document.getElementById('successModal').style.display='flex'; pendingFormat = null; return; }
+    const students = rows.map(r => ({
+      id: r.dataset.id || r.getAttribute('data-id') || '',
+      fullname: r.children[0]?.textContent?.trim() || '',
+      grade: r.children[1]?.textContent?.trim() || '',
+      section: r.children[2]?.textContent?.trim() || '',
+      parentEmail: r.children[3]?.textContent?.trim() || ''
+    }));
+    // try to get violations for ids (up to 10)
+    const ids = students.map(s=>s.id).filter(Boolean);
+    const violationMap = {};
+    if (ids.length > 0) {
+      try {
+        // create query in chunks of 10
+        const q = query(collection(db, "ViolationRecords"), where("studentId", "in", ids.slice(0,10)));
+        const snap = await getDocs(q);
+        snap.forEach(docSnap => {
+          const v = docSnap.data();
+          const sid = v.studentId;
+          if (!violationMap[sid]) violationMap[sid] = [];
+          violationMap[sid].push(v.violationType === 'Others' ? (v.specifiedViolation||'Others') : (v.violationType||''));
+        });
+
+    activateStudentSearch(); Object.keys(violationMap).forEach(k => { violationMap[k] = violationMap[k].join(', '); });
+      } catch (err) {
+        console.error('Error fetching violations for export:', err);
+      }
+    }
+
+    const exportRows = students.map(s => ({ Fullname: s.fullname, ParentEmail: s.parentEmail, Grade: s.grade, Section: s.section, Violations: (violationMap[s.id]||'') }));
+    const sectionLabel = (students[0] && students[0].grade && students[0].section) ? `Grade${students[0].grade}_Section_${students[0].section}` : 'students_export';
+    const now = new Date().toISOString().replace(/[:.]/g,'-');
+
+    if (pendingFormat === 'pdf') {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const head = [['Fullname','Parent Email','Grade','Section','Violations']];
+        const body = exportRows.map(r=>[r.Fullname, r.ParentEmail, r.Grade, r.Section, r.Violations]);
+        doc.text(`Student Records - ${sectionLabel}`, 14, 10);
+        // autoTable may be available via plugin loaded
+        if (doc.autoTable) {
+          doc.autoTable({ head: head, body: body, startY: 16 });
+        } else {
+          let y = 20;
+          body.forEach(row => { doc.text(row.join(' | '), 14, y); y += 8; });
+        }
+        doc.save(`${sectionLabel}_${now}.pdf`);
+      } catch (err) {
+        console.error('PDF export error', err);
+        document.getElementById('successMessage').innerText='PDF export failed.'; document.getElementById('successModal').style.display='flex';
+      }
+    } else {
+      try {
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Students');
+        const wbout = XLSX.write(wb, {bookType:'xlsx', type:'array'});
+        const blob = new Blob([wbout], {type: 'application/octet-stream'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${sectionLabel}_${now}.xlsx`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error('Excel export error', err);
+        document.getElementById('successMessage').innerText='Excel export failed.'; document.getElementById('successModal').style.display='flex';
+      }
+    }
+    pendingFormat = null;
+  });
+
+  // showSection initial
+  showSection(el("welcomeScreen"));
+
+  // Preload parent sections in background (safe)
+  try { setTimeout(() => window.loadParentSections?.(), 500); } catch(e) {}
+}); // end DOMContentLoaded
+// ---------------- END UI BINDINGS ----------------
+// SHOW ALL VIOLATIONS BUTTON
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("showAllViolationsBtn");
+  if(btn){
+    btn.addEventListener("click", async ()=>{
+      const tbody = document.getElementById("violationTableBody");
+      tbody.innerHTML = "";
+    // Load students for current section
+    const stuQuery = query(collection(db, "students"), where("section", "==", window.currentSectionName));
+    const stuSnap = await getDocs(stuQuery);
+    window.currentStudents = [];
+    stuSnap.forEach(s=> window.currentStudents.push({id:s.id, ...s.data()}));
+
+      try{
+        const q = query(collection(db, "ViolationRecords"), where("section", "==", window.currentSectionName));
+        const snap = await getDocs(q);
+        if(snap.empty){
+          tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;padding:12px;'>No violations found.</td></tr>";
+        } else {
+          snap.forEach(docSnap=>{
+            const v = docSnap.data();
+    const exists = window.currentStudents && window.currentStudents.some(s=>s.id===v.studentId);
+    if(!exists) return;
+            const ts = v.timestamp && v.timestamp.toDate ? v.timestamp.toDate() : null;
+            const date = ts ? ts.toLocaleDateString() : "";
+            const time = ts ? ts.toLocaleTimeString() : "";
+            const day = ts ? ts.toLocaleDateString("en-US", { weekday: "long" }) : "";
+            const violationText = v.violationType === "Others" ? (v.specifiedViolation || "Others") : v.violationType;
+            tbody.insertAdjacentHTML("beforeend",
+              `<tr><td>${v.studentName||""}</td><td>${violationText}</td><td>${date}</td><td>${time}</td><td>${day}</td><td>${v.submittedBy||'Unknown'}</td></tr>`
+            );
+          });
+        }
+        showSection(document.getElementById("violationViewerScreen"));
+      } catch(err){
+        console.error(err);
+        tbody.innerHTML = "<tr><td colspan='5'>Error loading violations</td></tr>";
+      }
+    });
+  }
+});
+
+// ---------------- LOAD & RENDER SECTIONS ----------------
+async function loadSections() {
+  const g11 = document.getElementById("grade11Sections");
+  const g12 = document.getElementById("grade12Sections");
+  if (!g11 || !g12) return;
+  g11.innerHTML = ""; g12.innerHTML = "";
+  try {
+    const snap = await getDocs(collection(db, "students"));
+    const grade11 = new Set(); const grade12 = new Set();
+    snap.forEach(d => {
+      const s = d.data();
+      if (!s || !s.grade || !s.section) return;
+      if (s.grade == 11 || s.grade === "11") grade11.add(s.section);
+      if (s.grade == 12 || s.grade === "12") grade12.add(s.section);
+    });
+    Array.from(grade11).sort().forEach(sec => { g11.insertAdjacentHTML("beforeend", `<div class="section-link" data-grade="11" data-section="${sec}">${sec}</div>`); });
+    Array.from(grade12).sort().forEach(sec => { g12.insertAdjacentHTML("beforeend", `<div class="section-link" data-grade="12" data-section="${sec}">${sec}</div>`); });
+  } catch (err) {
+    console.error("loadSections error:", err);
+  }
+}
+
+// handle clicks on section links (event delegation)
+document.addEventListener("click", function(e){
+  const sl = e.target.closest(".section-link");
+  if (sl) {
+    // Parent dashboard: clicking a section should prompt for student access
+    // then show the violation record history (NOT the section student list).
+    if (document.getElementById("parentDashboard") && document.getElementById("parentDashboard").classList.contains("active")) {
+      const grade = String(sl.dataset.grade || "");
+      const section = String(sl.dataset.section || "");
+
+      // Save selection globally for the access modal submit handler
+      window.parentSelectedGrade = grade;
+      window.parentSelectedSection = section;
+
+      // Sync dropdowns (grade -> sections -> selected section)
+      try {
+        const pg = document.getElementById("parentGradeSelect");
+        const ps = document.getElementById("parentSectionSelect");
+        if (pg) {
+          pg.value = grade;
+          // Refresh section options for this grade (if helper exists)
+          if (typeof setParentSectionSelectOptions === "function") {
+            setParentSectionSelectOptions(grade);
+          }
+        }
+        if (ps) {
+          const exists = Array.from(ps.options).some(o => o.value === section);
+          if (!exists && section) {
+            ps.insertAdjacentHTML('beforeend', `<option value="${section}">${section}</option>`);
+          }
+          ps.value = section;
+        }
+      } catch(e) {}
+
+      // Open the Parent access modal
+      const modal = document.getElementById("parentNameModal");
+      const nameInput = document.getElementById("parentStudentNameInput");
+      const passInput = document.getElementById("parentPasswordInput");
+      if (modal) modal.style.display = "flex";
+      if (nameInput) { nameInput.value = ""; nameInput.focus(); }
+      if (passInput) passInput.value = "";
+      return;
+    }
+    const grade = sl.dataset.grade;
+    const section = sl.dataset.section;
+    // set globals
+    window.currentSectionGrade = grade;
+    window.currentSectionName = section;
+    showStudentList(grade, section);
+  }
+});
+
+// ---------------- SHOW STUDENT LIST ----------------
+async function showStudentList(grade, section) {
+  try { if (arguments[0]) window.currentSectionGrade = arguments[0]; if (arguments[1]) window.currentSectionName = arguments[1];   renderStudentPage();
+} catch(e){}
+  setTimeout(()=>activateStudentSearch(),300);
+  showSection(el("studentListDashboard"));
+  el("sectionTitle").innerText = `Students in Grade ${grade} - Section ${section}`;
+    if (window.loadAdviserInfo) window.loadAdviserInfo(grade, section);
+
+  const tbody = el("studentList");
+  tbody.innerHTML = "";
+    // Load students for current section
+    const stuQuery = query(collection(db, "students"), where("section", "==", window.currentSectionName));
+    const stuSnap = await getDocs(stuQuery);
+    window.currentStudents = [];
+    stuSnap.forEach(s=> window.currentStudents.push({id:s.id, ...s.data()}));
+
+  try {
+    const q = query(collection(db, "students"), where("grade", "==", String(grade)), where("section", "==", section));
+    const snap = await getDocs(q);
+    if (snap.empty) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">No students found.</td></tr>`;
+      return;
+    }
+    const sortedDocs=[...snap.docs].sort((a,b)=>(a.data().fullname||'').localeCompare(b.data().fullname||'')); sortedDocs.forEach(docSnap => {
+      const d = docSnap.data();
+      const id = docSnap.id;
+      tbody.insertAdjacentHTML("beforeend", `
+<tr data-id="${id}">
+  <td style="padding:10px; border-bottom:1px solid #ddd; text-align:center;">${d.fullname || ""}</td>
+  <td style="padding:10px; border-bottom:1px solid #ddd; text-align:center;">${d.grade || ""}</td>
+  <td style="padding:10px; border-bottom:1px solid #ddd; text-align:center;">${d.section || ""}</td>
+  <td style="padding:10px; border-bottom:1px solid #ddd; text-align:center;">${d.parentEmail || ""}</td>
+  <td style="padding:10px; border-bottom:1px solid #ddd; text-align:center;">${d.password || ""}</td>
+  <td style="text-align:center; padding:10px;">
+    <button class="repBtn" data-id="${id}" data-name="${d.fullname || ''}" data-grade="${d.grade || ''}" data-section="${d.section || ''}" style="margin:2px; padding:8px 18px; border-radius:999px; background:#FFD700; color:black; font-weight:600; border:none; cursor:pointer;">Report</button>
+    <button class="viewBtn" data-id="${id}" style="margin:2px; padding:8px 18px; border-radius:999px; background:#1E90FF; color:white; font-weight:600; border:none; cursor:pointer;">View</button>
+    ${window.currentUserRole === "sfo" ? `<button class="remBtn" data-id="${id}" style="margin:2px; padding:8px 18px; border-radius:999px; background:#CC0000; color:white; font-weight:600; border:none; cursor:pointer;">Remove</button>` : ``}
+  </td>
+</tr>`);
+    });
+  } catch (err) {
+    console.error("showStudentList error:", err);
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">Error loading students.</td></tr>`;
+  }
+}
+
+// ---------------- VIEW VIOLATIONS ----------------
+document.addEventListener("click", async function(e){
+  const vbtn = e.target.closest(".viewBtn");
+  if (!vbtn) return;
+  const studentId = vbtn.dataset.id;
+  try {
+    const q = query(collection(db, "ViolationRecords"), where("studentId", "==", studentId));
+    const snap = await getDocs(q);
+    const tbody = el("violationTableBody");
+    tbody.innerHTML = "";
+    // Load students for current section
+    const stuQuery = query(collection(db, "students"), where("section", "==", window.currentSectionName));
+    const stuSnap = await getDocs(stuQuery);
+    window.currentStudents = [];
+    stuSnap.forEach(s=> window.currentStudents.push({id:s.id, ...s.data()}));
+
+    if (snap.empty) {
+      tbody.innerHTML = "<tr><td colspan='5' style='text-align:center;padding:12px;'>No violations found.</td></tr>";
+    } else {
+      snap.forEach(snapDoc => {
+        const v = snapDoc.data();
+        const ts = v.timestamp && v.timestamp.toDate ? v.timestamp.toDate() : null;
+        const date = ts ? ts.toLocaleDateString() : "";
+        const time = ts ? ts.toLocaleTimeString() : "";
+        const day = ts ? ts.toLocaleDateString("en-US", { weekday: "long" }) : "";
+        const violationText = v.violationType === "Others" ? (v.specifiedViolation || "Others") : v.violationType;
+        tbody.insertAdjacentHTML("beforeend", `<tr><td>${v.studentName||""}</td><td>${violationText}</td><td>${date}</td><td>${time}</td><td>${day}</td><td>${v.submittedBy||'Unknown'}</td></tr>`);
+      });
+    }
+    showSection(el("violationViewerScreen"));
+    window.scrollTo(0,0);
+  } catch (err) {
+    console.error("load violations error:", err);
+    el("violationTableBody").innerHTML = "<tr><td colspan='5'>Error loading violations</td></tr>";
+  }
+});
+
+el("backViolationPage") &&
+el("backViolationPage").addEventListener("click", () => {
+
+    // If parent is currently viewing
+    if (window.parentViewingRecords) {
+        document.getElementById("violationViewerScreen").style.display = "none";
+        document.getElementById("parentDashboard").style.display = "flex";
+        return;
+    }
+
+    // Normal teacher/SFO behavior
+    document.getElementById("violationViewerScreen").style.display = "none";
+    document.getElementById("studentListDashboard").style.display = "flex";
+});
+
+// ---------------- REPORT HANDLING ----------------
+let selectedStudent = null;
+document.addEventListener("click", function(e){
+  const rbtn = e.target.closest(".repBtn");
+  if (rbtn) {
+    selectedStudent = { id: rbtn.dataset.id, name: rbtn.dataset.name, grade: rbtn.dataset.grade, section: rbtn.dataset.section };
+    const overlay = el("reportOverlay");
+    if (overlay) overlay.style.display = "flex";
+  }
+});
+
+el("closeReport") && el("closeReport").addEventListener("click", ()=> { const o = el("reportOverlay"); if (o) o.style.display = "none"; selectedStudent = null; });
+el("violationType") && el("violationType").addEventListener("change", ()=> { const v = el("violationType"); const o = el("otherViolationInput"); if (v && o) o.style.display = v.value === "Others" ? "block" : "none"; });
+
+el("submitReport") && el("submitReport").addEventListener("click", async ()=> {
+  const type = (el("violationType") && el("violationType").value) || "";
+  const other = (el("otherViolationInput") && el("otherViolationInput").value || "").trim();
+  if (!type) { document.getElementById("successMessage").innerText = "Please select a violation."; document.getElementById("successModal").style.display="flex"; return; }
+  if (type === "Others" && !other) { document.getElementById("successMessage").innerText = "Please specify the violation."; document.getElementById("successModal").style.display="flex"; return; }
+  try {
+    await addDoc(collection(db, "ViolationRecords"), {
+      studentId: selectedStudent?.id || null,
+      studentName: selectedStudent?.name || "",
+      grade: selectedStudent?.grade || "",
+      section: selectedStudent?.section || "",
+      violationType: type,
+      specifiedViolation: type === "Others" ? other : "",
+      submittedBy: auth.currentUser ? auth.currentUser.email : "Unknown",
+      timestamp: serverTimestamp()
+    });
+
+    // emailjs send email to parent
+    try {
+      // fetch parent email
+      let parentEmail = "";
+      if(selectedStudent && selectedStudent.id){
+        const sd = await getDocs(query(collection(db,"students"), where("__name__","==", selectedStudent.id)));
+        sd.forEach(ds=>{ parentEmail = ds.data().parentEmail || ""; });
+      }
+      const now = new Date();
+      emailjs.send("service_zbmz7we","template_zwfvq0d",{
+        subject: "New Violation Report",
+        to_email: parentEmail,
+        student_name: selectedStudent?.name || "",
+        date_time: now.toLocaleString(),
+        violation: (type==="Others"? other : type)
+      });
+    } catch(e){ console.error("EmailJS error",e); }
+    const modal = el("reportSuccessModal");
+    if (modal) modal.style.display = "flex";
+    el("reportSuccessOk") && (el("reportSuccessOk").onclick = ()=> { const m = el("reportSuccessModal"); if (m) m.style.display = "none"; const r = el("reportOverlay"); if (r) r.style.display = "none"; selectedStudent = null; });
+  } catch (err) {
+    console.error(err);
+    document.getElementById("successMessage").innerText = "Error submitting report.";
+    document.getElementById("successModal").style.display="flex";
+  }
+});
+
+// ---------------- REMOVE STUDENT (CONFIRM + DELETE) ----------------
+let studentToDeleteId = null;
+document.addEventListener("click", function(e){
+  const rem = e.target.closest(".remBtn");
+  if (!rem) return;
+  studentToDeleteId = rem.dataset.id || rem.closest("tr")?.dataset?.id || null;
+  if (!studentToDeleteId) {
+    document.getElementById('successMessage').innerText="Could not determine student id to remove."; document.getElementById('successModal').style.display='flex';
+    return;
+  }
+  const m = el("removeConfirmModal");
+  if (m) m.style.display = "flex";
+});
+
+el("cancelRemoveStudent") && el("cancelRemoveStudent").addEventListener("click", () => { studentToDeleteId = null; const m = el("removeConfirmModal"); if (m) m.style.display = "none"; });
+
+el("confirmRemoveStudent") && el("confirmRemoveStudent").addEventListener("click", async ()=> {
+  if (!studentToDeleteId) return;
+  try {
+    await deleteDoc(doc(db, "students", studentToDeleteId));
+    const m = el("removeConfirmModal");
+    if (m) m.style.display = "none";
+    await loadSections();
+    const titleText = (el("sectionTitle") && el("sectionTitle").innerText) || "";
+    if (titleText.includes("-")) {
+      const parts = titleText.split("-").map(s=>s.trim());
+      if (parts.length >= 2) {
+        const left = parts[0];
+        const gradeMatch = left.match(/Grade\s+(\d+)/i);
+        const grade = gradeMatch ? gradeMatch[1] : null;
+        const section = parts[1].replace(/^Section\s*/i,"").trim();
+        if (grade && section) {
+          await showStudentList(grade, section);
+        }
+      }
+    } else {
+      if (el("studentListDashboard") && el("studentListDashboard").style.display !== "none") {
+        const current = el("sectionTitle").innerText;
+        const match = current.match(/Grade\s+(\d+)\s*-\s*Section\s*(.+)/i);
+        if (match) await showStudentList(match[1], match[2]);
+      }
+    }
+    document.getElementById("successMessage").innerText = "Student removed.";
+    document.getElementById("successModal").style.display="flex";
+  } catch (err) {
+    console.error("delete error:", err);
+    document.getElementById("successMessage").innerText = "Error removing student.";
+    document.getElementById("successModal").style.display="flex";
+  } finally {
+    studentToDeleteId = null;
+  }
+});
+
+// ---------------- SECTION SEARCH ----------------
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = document.querySelector(".search-bar");
+  if (searchInput) {
+    searchInput.placeholder = "Search section...";
+    searchInput.addEventListener("input", () => {
+      const term = searchInput.value.toLowerCase();
+      document.querySelectorAll(".section-link").forEach(link => {
+        const name = (link.textContent || "").toLowerCase();
+        link.style.display = name.includes(term) ? "block" : "none";
+      });
+    });
+  }
+});
+
+// ---------------- STUDENT LIST SEARCH ----------------
+
+function activateStudentSearch() {
+  const input = document.getElementById("studentSearchInput");
+  if (!input) return;
+  input.oninput = () => {
+    const term = input.value.toLowerCase();
+    const rows = document.querySelectorAll("#studentList tr");
+    rows.forEach(r => {
+      const name = (r.children[0]?.textContent || "").toLowerCase();
+      r.style.display = name.includes(term) ? "table-row" : "none";
+    });
+  };
+}
+
+// ---------------- VIEW/EXPORT HELPERS ----------------
+// Universal OK handler for buttons that say OK
+document.addEventListener("click", (e) => {
+    const btn = e.target;
+    if(!btn || !btn.tagName) return;
+    const txt = (btn.textContent || "").trim().toLowerCase();
+    const id = (btn.id || "").toLowerCase();
+    if (txt === "ok" || id.includes("ok")) {
+        let modal = btn.closest("[id$='Modal']") || btn.closest("[id*='Modal']");
+        if (modal) modal.style.display = "none";
+    }
+});
+
+// Auto-hide certain modals after 2 seconds
+const observer = new MutationObserver(() => {
+    ['successModal','reportSuccessModal'].forEach(id=>{
+        const m=document.getElementById(id);
+        if(m && m.style.display && m.style.display !== 'none'){
+            setTimeout(()=>{ m.style.display='none'; },2000);
+        }
+    });
+});
+observer.observe(document.body,{attributes:true,subtree:true});
+  
+// ===============================
+// ✅ GLOBAL ENTER + ESC SUPPORT
+// ===============================
+document.addEventListener("keydown", function (e) {
+
+  // ✅ ENTER = Submit / Proceed
+  if (e.key === "Enter") {
+
+    // Parent Access Modal
+    if (document.getElementById("parentNameModal")?.style.display === "flex") {
+      e.preventDefault();
+      document.getElementById("parentNameSubmitBtn")?.click();
+    }
+
+    // Teacher Login
+    else if (document.getElementById("loginScreen")?.classList.contains("active")) {
+      e.preventDefault();
+      document.getElementById("loginBtn")?.click();
+    }
+
+    // SFO Login
+    else if (document.getElementById("sfoLoginScreen")?.classList.contains("active")) {
+      e.preventDefault();
+      document.getElementById("sfoLoginBtn")?.click();
+    }
+
+    // Forgot Password Modal
+    else if (document.getElementById("forgotPasswordModal")?.style.display === "flex") {
+      e.preventDefault();
+      document.getElementById("forgotSubmitBtn")?.click();
+    }
+
+    // Report Violation Modal
+    else if (document.getElementById("reportOverlay")?.style.display === "flex") {
+      e.preventDefault();
+      document.getElementById("submitReport")?.click();
+    }
+
+    // Export Confirm Modal
+    else if (document.getElementById("exportConfirmModal")?.style.display === "flex") {
+      e.preventDefault();
+      document.getElementById("exportConfirmYes")?.click();
+    }
+
+    // Logout Confirm Modal
+    else if (document.getElementById("logoutModal")?.style.display === "flex") {
+      e.preventDefault();
+      document.getElementById("confirmLogout")?.click();
+    }
+
+    // Remove Student Confirm Modal
+    else if (document.getElementById("removeConfirmModal")?.style.display === "flex") {
+      e.preventDefault();
+      document.getElementById("confirmRemoveStudent")?.click();
+    }
+  }
+
+  // ✅ ESC = Close current modal
+  if (e.key === "Escape") {
+
+    const modals = [
+      "parentNameModal",
+      "forgotPasswordModal",
+      "settingsOverlay",
+      "logoutModal",
+      "removeConfirmModal",
+      "reportOverlay",
+      "reportSuccessModal",
+      "exportConfirmModal",
+      "successModal",
+      "assignAdviserModal"
+    ];
+
+    modals.forEach((id) => {
+      const modal = document.getElementById(id);
+      if (modal && modal.style.display === "flex") {
+        modal.style.display = "none";
+      }
+    });
+  }
+});
+
+</script>
+  <!-- Parent dashboard handlers (uses window.firebaseModule and window.db) -->
+  <script>
+   (function(){
+  // wait until firebase module has initialized and DOM is ready
+  function whenReady(cb){
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      return setTimeout(cb, 0);
+    }
+    document.addEventListener('DOMContentLoaded', cb);
+  }
+
+  whenReady(function(){
+    // ensure firebase helpers exist
+    if (!window.firebaseModule || !window.db) {
+      console.warn('Parent search: Firebase globals not available yet. Trying later...');
+      // try again after short delay
+      setTimeout(function(){ if (window.firebaseModule && window.db) initParentHandlers(); else console.error('Parent search: Firebase still not available.'); }, 600);
+      return;
+    }
+    initParentHandlers();
+  });
+
+  function initParentHandlers(){
+    const { collection, query, where, getDocs } = window.firebaseModule;
+
+    // Populate parent section panels (re-uses loadSections data)
+    async function loadParentSections(){
+      try {
+        const okAuth = await (window.ensureParentReadAuth ? window.ensureParentReadAuth() : (typeof ensureParentReadAuth === "function" ? ensureParentReadAuth() : Promise.resolve(false)));
+        if (!okAuth) {
+          const g11 = document.getElementById("parentG11");
+          const g12 = document.getElementById("parentG12");
+          if (g11) g11.innerHTML = "<div style=\"color:#B00020;font-weight:700;\">Unable to load sections (auth blocked). Enable Anonymous Auth or relax Firestore rules for demo.</div>";
+          if (g12) g12.innerHTML = "";
+          return;
+        }
+        const dbRef = (typeof db !== "undefined" ? db : window.db);
+        const snap = await getDocs(collection(dbRef, "students"));
+        const grade11 = new Set(); const grade12 = new Set();
+        snap.forEach(d => {
+          const s = d.data();
+          if (!s || !s.grade || !s.section) return;
+          if (s.grade == 11 || s.grade === "11") grade11.add(s.section);
+          if (s.grade == 12 || s.grade === "12") grade12.add(s.section);
+        });
+        
+        // cache sections per grade for dropdowns
+        window.parentSectionsByGrade = {
+          "11": Array.from(grade11).sort(),
+          "12": Array.from(grade12).sort()
+        };
+
+        // Load section -> strand assignments (optional; used for Parent Strand filter)
+        try {
+          const ssnap = await getDocs(collection(dbRef, "sectionStrands"));
+          const map = {};
+          ssnap.forEach(docSnap => {
+            const d = docSnap.data() || {};
+            let g = d.grade != null ? String(d.grade) : "";
+            let sec = d.section != null ? String(d.section) : "";
+            if ((!g || !sec) && docSnap.id && docSnap.id.includes("__")) {
+              const parts = docSnap.id.split("__");
+              if (!g && parts[0]) g = String(parts[0]);
+              if (!sec && parts[1]) sec = String(parts[1]);
+            }
+            const key = `${g}__${sec}`;
+            if (g && sec && d.strand) map[key] = String(d.strand);
+          });
+          window.sectionStrandMap = map;
+        } catch(e) {
+          window.sectionStrandMap = window.sectionStrandMap || {};
+        }
+
+
+
+        if (window.parentSectionsByGrade["11"].length === 0 && window.parentSectionsByGrade["12"].length === 0) {
+          const g11 = document.getElementById("parentG11");
+          const g12 = document.getElementById("parentG12");
+          const msg = "<div style=\"color:#800000;font-weight:700;\">No sections yet. Add students first so sections will appear.</div>";
+          if (g11) g11.innerHTML = msg;
+          if (g12) g12.innerHTML = "";
+        }
+
+
+        // keep dropdown in sync if a grade is already selected
+        try {
+          const gSel = document.getElementById("parentGradeSelect");
+          if (gSel && gSel.value) setParentSectionSelectOptions(gSel.value);
+        } catch(e) {}
+
+        // Apply strand filter UI state (if already selected)
+        try {
+          const strandSel = document.getElementById("parentStrandSelect");
+          const strand = strandSel ? String(strandSel.value || "") : "";
+          applyParentStrandFilter(strand);
+        } catch(e) {}
+
+        // Cache full lists for strand filtering + rendering
+        window.parentAllSectionsByGrade = {
+          "11": Array.from(grade11).sort(),
+          "12": Array.from(grade12).sort()
+        };
+
+        // Render based on current strand selection (shows list only when strand selected)
+        try {
+          const sSel = document.getElementById("parentStrandSelect");
+          applyParentStrandFilter(sSel ? String(sSel.value || "") : "");
+        } catch(e) {}
+      } catch (err) {
+        console.error('loadParentSections error', err);
+      }
+    }
+
+    // expose loader for initial call
+    window.loadParentSections = loadParentSections;
+    // ---- Parent Grade/Section dropdowns (basic selects) ----
+    function setParentSectionSelectOptions(gradeValue){
+      const secSel = document.getElementById("parentSectionSelect");
+      if (!secSel) return;
+      secSel.innerHTML = "<option value=''>Section</option>";
+      let list = (window.parentSectionsByGrade && window.parentSectionsByGrade[String(gradeValue)]) || [];
+      // If a strand filter is active, only include sections assigned to that strand.
+      const activeStrand = String(window.parentActiveStrand || "");
+      if (activeStrand) {
+        list = list.filter(sec => {
+          const key = `${String(gradeValue)}__${String(sec)}`;
+          return (window.sectionStrandMap && window.sectionStrandMap[key] === activeStrand);
+        });
+      }
+      list.forEach(sec=>{
+        const opt=document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec;
+        secSel.appendChild(opt);
+      });
+    }
+
+    function renderParentSectionLinksFiltered(strand){
+      const g11 = document.getElementById("parentG11");
+      const g12 = document.getElementById("parentG12");
+      if (g11) g11.innerHTML = "";
+      if (g12) g12.innerHTML = "";
+      const list11 = (window.parentSectionsByGrade && window.parentSectionsByGrade["11"]) || [];
+      const list12 = (window.parentSectionsByGrade && window.parentSectionsByGrade["12"]) || [];
+      const map = window.sectionStrandMap || {};
+      const filtered11 = strand ? list11.filter(sec => map[`11__${sec}`] === strand) : list11;
+      const filtered12 = strand ? list12.filter(sec => map[`12__${sec}`] === strand) : list12;
+
+      if (strand && filtered11.length === 0 && filtered12.length === 0) {
+        const msg = `<div style="color:#800000;font-weight:700;">No sections found for ${strand}. (Make sure the SFO assigned strands first.)</div>`;
+        if (g11) g11.innerHTML = msg;
+        if (g12) g12.innerHTML = "";
+        return;
+      }
+
+      filtered11.forEach(sec => {
+        if (g11) g11.insertAdjacentHTML("beforeend", `<div class="section-link" data-grade="11" data-section="${sec}">${sec}</div>`);
+      });
+      filtered12.forEach(sec => {
+        if (g12) g12.insertAdjacentHTML("beforeend", `<div class="section-link" data-grade="12" data-section="${sec}">${sec}</div>`);
+      });
+    }
+
+    function applyParentStrandFilter(strand){
+      const dash = document.getElementById("parentDashboard");
+      window.parentActiveStrand = String(strand || "");
+      if (!dash) return;
+
+      if (!window.parentActiveStrand) {
+        dash.classList.remove("showSectionList");
+        // Keep dropdowns usable but no table/card.
+        try {
+          const gSel = document.getElementById("parentGradeSelect");
+          if (gSel && gSel.value) setParentSectionSelectOptions(gSel.value);
+        } catch(e) {}
+        return;
+      }
+
+      dash.classList.add("showSectionList");
+      renderParentSectionLinksFiltered(window.parentActiveStrand);
+      // Also re-filter section dropdown choices for currently selected grade.
+      try {
+        const gSel = document.getElementById("parentGradeSelect");
+        const sSel = document.getElementById("parentSectionSelect");
+        if (gSel && gSel.value) {
+          const prev = sSel ? sSel.value : "";
+          setParentSectionSelectOptions(gSel.value);
+          if (sSel && prev && Array.from(sSel.options).some(o=>o.value===prev)) sSel.value = prev;
+          else if (sSel) sSel.value = "";
+        }
+      } catch(e) {}
+    }
+
+    function openParentSectionFromDropdown(){
+      const gSel = document.getElementById("parentGradeSelect");
+      const sSel = document.getElementById("parentSectionSelect");
+      const grade = gSel ? gSel.value : "";
+      const section = sSel ? sSel.value : "";
+      if (!grade || !section) return;
+
+      window.parentSelectedGrade = grade;
+      window.parentSelectedSection = section;
+
+      
+         // sync dropdowns
+         try {
+           const gSel = document.getElementById("parentGradeSelect");
+           const sSel = document.getElementById("parentSectionSelect");
+           if (gSel) gSel.value = grade || "";
+           if (gSel) setParentSectionSelectOptions(gSel.value);
+           if (sSel) sSel.value = section || "";
+         } catch(e) {}
+const modal = document.getElementById("parentNameModal");
+      const input = document.getElementById("parentStudentNameInput");
+      if (modal) modal.style.display = "flex";
+      if (input) { input.value = ""; input.focus(); }
+    }
+
+    // bind dropdown events once
+    (function bindParentDropdowns(){
+      const gSel = document.getElementById("parentGradeSelect");
+      const strandSel = document.getElementById("parentStrandSelect");
+      const sSel = document.getElementById("parentSectionSelect");
+      if (gSel && !gSel.__boundParentGrade) {
+        gSel.__boundParentGrade = true;
+        gSel.addEventListener("change", function(){
+          setParentSectionSelectOptions(this.value);
+          // reset section selection
+          if (sSel) sSel.value = "";
+        });
+      }
+      if (strandSel && !strandSel.__boundParentStrand) {
+        strandSel.__boundParentStrand = true;
+        strandSel.addEventListener("change", function(){
+          applyParentStrandFilter(this.value);
+        });
+      }
+      if (sSel && !sSel.__boundParentSection) {
+        sSel.__boundParentSection = true;
+        sSel.addEventListener("change", function(){
+          openParentSectionFromDropdown();
+        });
+      }
+    })();
+
+
+    // Cancel button
+    const cancelBtn = document.getElementById("parentNameCancelBtn");
+    if (cancelBtn) cancelBtn.addEventListener("click", ()=> {
+      const modal = document.getElementById("parentNameModal");
+      if (modal) modal.style.display = "none";
+      window.parentSelectedGrade = null;
+      window.parentSelectedSection = null;
+    });
+
+    // Submit: robust search using exposed firebase helpers// Submit: NAME + PASSWORD + CHECK MATCHconst 
+    submitBtn = document.getElementById("parentNameSubmitBtn");
+if (submitBtn)
+submitBtn.addEventListener("click", async () => {
+    const studentName = document.getElementById("parentStudentNameInput").value.trim().toLowerCase();
+    const enteredPassword = document.getElementById("parentPasswordInput").value.trim();
+
+    const grade = window.parentSelectedGrade;
+    const section = window.parentSelectedSection;
+
+    if (!studentName || !enteredPassword) return;
+
+    const { collection, query, where, getDocs } = window.firebaseModule;
+
+    const q = query(
+        collection((typeof db !== "undefined" ? db : window.db), "students"),
+        where("grade", "==", grade),
+        where("section", "==", section)
+    );
+
+    const snap = await getDocs(q);
+
+    let matchedStudent = null;
+
+    snap.forEach(docSnap => {
+        const s = docSnap.data();
+        if (s.fullname.toLowerCase() === studentName && s.password === enteredPassword) {
+            matchedStudent = { id: docSnap.id, ...s };
+        }
+    });
+
+    if (!matchedStudent) {
+        document.getElementById("successModalTitle").innerText =
+            "Student name or password is incorrect.";
+        document.getElementById("successModal").style.display = "flex";
+        return;
+    }
+
+    // ✔ Password matched — load violation records
+    await loadParentViolations(matchedStudent);
+     document.getElementById("parentNameModal").style.display = "none";
+});
+
+    // Also allow Enter key in input to submit
+    const inputEl = document.getElementById("parentStudentNameInput");
+    if (inputEl) inputEl.addEventListener("keydown", function(e){
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const btn = document.getElementById("parentNameSubmitBtn");
+        if (btn) btn.click();
+      }
+    });
+
+    // initial load
+    try { window.loadParentSections && window.loadParentSections(); } catch(e){ console.warn('initial parent load failed', e); }
+  } // end initParentHandlers
+})();
+async function loadParentViolations(student) {
+    const tbody = document.getElementById("violationTableBody");
+    tbody.innerHTML = "";
+
+    const { collection, query, where, getDocs } = window.firebaseModule;
+
+    const q = query(
+        collection(window.db, "ViolationRecords"),
+        where("studentId", "==", student.id)
+    );
+
+    const snap = await getDocs(q);
+
+    if (snap.empty) {
+        tbody.innerHTML =
+            "<tr><td colspan='6' style='text-align:center;padding:12px;'>No violations found.</td></tr>";
+    } else {
+        snap.forEach(docSnap => {
+            const v = docSnap.data();
+            const ts = v.timestamp?.toDate ? v.timestamp.toDate() : null;
+
+            const date = ts ? ts.toLocaleDateString() : "";
+            const time = ts ? ts.toLocaleTimeString() : "";
+            const day = ts ? ts.toLocaleDateString("en-US", { weekday: "long" }) : "";
+
+            const violationText =
+                v.violationType === "Others"
+                    ? (v.specifiedViolation || "Others")
+                    : v.violationType;
+
+            tbody.insertAdjacentHTML(
+                "beforeend",
+                `<tr>
+                    <td>${v.studentName || ""}</td>
+                    <td>${violationText}</td>
+                    <td>${date}</td>
+                    <td>${time}</td>
+                    <td>${day}</td>
+                    <td>${v.submittedBy || "Unknown"}</td>
+                </tr>`
+            );
+        });
+    }
+
+    // Show violation screen
+// --- Load Adviser Info for Parent ---
+const grade = student.grade;
+const section = student.section;
+
+const adviserBox = document.getElementById("parentAdviserBox");
+adviserBox.style.display = "block";
+adviserBox.innerHTML = "Loading adviser information...";
+
+try {
+    const { collection, query, where, getDocs } = window.firebaseModule;
+
+    const aq = query(
+        collection(window.db, "advisers"),
+        where("grade", "==", String(grade)),
+        where("section", "==", String(section))
+    );
+
+    const advSnap = await getDocs(aq);
+
+    if (advSnap.empty) {
+        adviserBox.innerHTML = "<b>No adviser assigned for this section.</b>";
+    } else {
+        const d = advSnap.docs[0].data();
+
+        adviserBox.innerHTML = `
+            <div><strong>Adviser:</strong> ${d.fullname || ""}</div>
+            <div style="margin-top:6px;">Email:
+                <a href="mailto:${d.email || ''}" style="color:#800000; font-weight:700;">
+                    ${d.email || ""}
+                </a>
+            </div>
+            <div style="margin-top:6px;">Phone:
+                <a href="tel:${d.phone || ''}" style="color:#800000; font-weight:700;">
+                    ${d.phone || ""}
+                </a>
+            </div>
+            <div style="margin-top:6px; display:flex; gap:6px; align-items:center;">
+                Facebook:
+                <a href="${d.facebook || '#'}"
+                   target="_blank"
+                   style="color:#800000; font-weight:600;">
+                   Click Here
+                </a>
+            </div>
+        `;
+    }
+} catch (err) {
+    adviserBox.innerHTML = "<b style='color:#c00;'>Error loading adviser.</b>";
+}
+document.getElementById("violationViewerScreen").style.display = "flex";
+    document.getElementById("violationViewerScreen").style.display = "flex";
+    document.getElementById("parentDashboard").style.display = "none";
+
+    // Mark parent view mode
+    window.parentViewingRecords = true;
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const search = document.getElementById("parentSectionSearch");
+  if (!search) return;
+
+  search.addEventListener("input", function () {
+    const query = this.value.toLowerCase().trim();
+
+    const items = document.querySelectorAll(
+      "#parentG11 .section-link, #parentG12 .section-link"
+    );
+
+    items.forEach(item => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = text.includes(query) ? "flex" : "none";
+    });
+  });
+});
+  </script>
+  <script>
+   // --- Violation Table Search (Hide non-matching rows) ---
+document.addEventListener("input", function() {
+    const sb = document.getElementById("violationSearchBar");
+    if (!sb) return;
+
+    const term = sb.value.toLowerCase();
+    const rows = document.querySelectorAll("#violationTableBody tr");
+
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        row.style.display = text.includes(term) ? "" : "none";
+    });
+});
+  </script>
+  <script>
+   // ===== VIOLATION EXPORT HANDLERS =====
+document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("violationExportBtn");
+    const menu = document.getElementById("violationExportMenu");
+
+    if (!btn || !menu) return;
+
+    btn.addEventListener("click", () => {
+        menu.style.display = (menu.style.display === "block") ? "none" : "block";
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!btn.contains(e.target) && !menu.contains(e.target)) {
+            menu.style.display = "none";
+        }
+    });
+
+    // removed old immediate export logic
+});
+  </script>
+  <div id="violExportConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:22px; width:90%; max-width:380px; border-radius:12px; text-align:center; border:2px solid #800000;">
+    <h3 id="violExportConfirmTitle" style="color:#800000; margin-bottom:18px;">
+     Are you sure?
+    </h3>
+    <div style="display:flex; justify-content:center; gap:12px;">
+     <button id="violExportConfirmYes" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px; cursor:pointer;">
+      Yes
+     </button>
+     <button id="violExportConfirmNo" style="padding:10px 18px; background:#777; color:white; border:none; border-radius:8px; cursor:pointer;">
+      No
+     </button>
+    </div>
+   </div>
+  </div>
+  <script>
+   // ===== CONFIRMATION POPUP FOR VIOLATION EXPORT =====
+document.addEventListener("DOMContentLoaded", () => {
+    const menu = document.getElementById("violationExportMenu");
+    const confirmModal = document.getElementById("violExportConfirmModal");
+    const confirmYes = document.getElementById("violExportConfirmYes");
+    const confirmNo = document.getElementById("violExportConfirmNo");
+    const confirmTitle = document.getElementById("violExportConfirmTitle");
+    let chosenFormat = null;
+
+    document.querySelectorAll(".violExportItem").forEach(item => {
+        item.addEventListener("click", () => {
+            chosenFormat = item.dataset.format;
+            confirmTitle.innerText = chosenFormat === "pdf"
+                ? "Download Violations as PDF?"
+                : "Download Violations as Excel File?";
+            confirmModal.style.display = "flex";
+            menu.style.display = "none";
+        });
+    });
+
+    confirmNo.addEventListener("click", () => {
+        confirmModal.style.display = "none";
+        chosenFormat = null;
+    });
+
+    confirmYes.addEventListener("click", () => {
+        confirmModal.style.display = "none";
+        if (!chosenFormat) return;
+
+        // Trigger actual export
+        const event = new Event('violExportDo');
+        event.format = chosenFormat;
+        document.dispatchEvent(event);
+
+        chosenFormat = null;
+    });
+});
+
+// Re-route export action into confirmation
+document.addEventListener("violExportDo", (ev) => {
+    const format = ev.format;
+    const rows = Array.from(document.querySelectorAll("#violationTableBody tr"))
+        .filter(r => r.style.display !== "none");
+
+    const data = rows.map(r => ({
+        Name: r.children[0].textContent.trim(),
+        Violation: r.children[1].textContent.trim(),
+        Date: r.children[2].textContent.trim(),
+        Time: r.children[3].textContent.trim(),
+        Day: r.children[4].textContent.trim(),
+        ReportedBy: r.children[5].textContent.trim(),
+    }));
+
+    if (format === "pdf") {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const head = [['Name','Violation','Date','Time','Day','Reported By']];
+        const body = data.map(d => [d.Name, d.Violation, d.Date, d.Time, d.Day, d.ReportedBy]);
+        doc.text("All Violation Records", 14, 10);
+        if (doc.autoTable) doc.autoTable({ head: head, body: body, startY: 16 });
+        doc.save("Violation_Records.pdf");
+    } else {
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Violations");
+        const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([wbout], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "Violation_Records.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+});
+  </script>
+  <script>
+   (function(){
+  function createAdviserBox() {
+    if (document.getElementById('adviserBox')) return;
+    const c = document.createElement('div');
+    c.id = 'adviserBox';
+    c.style.width = '100%';
+    c.style.maxWidth = '700px';
+    c.style.margin = '8px auto';
+    c.style.padding = '14px';
+    c.style.borderRadius = '12px';
+    c.style.border = '2px solid #800000';
+    c.style.background = '#fff4e6';
+    c.style.color = '#800000';
+    c.style.fontWeight = '600';
+    c.style.textAlign = 'left';
+    const dash = document.getElementById('studentListDashboard');
+    if (dash) {
+      const ref = dash.querySelector('div[style*="max-width:500px"]') || dash.querySelector('table');
+      dash.insertBefore(c, ref);
+    } else document.body.prepend(c);
+  }
+
+  async function fetchAdviser(grade, section) {
+    createAdviserBox();
+    const box = document.getElementById('adviserBox');
+    if (!box) return;
+    box.innerHTML = 'Loading adviser information...';
+    try {
+      if (!window.db || !window.firebaseModule) {
+        box.innerHTML = '<b>Firestore not initialized.</b>';
+        return;
+      }
+      const { collection, query, where, getDocs } = window.firebaseModule;
+      const q = query(collection(window.db, 'advisers'),
+                      where('grade','==', String(grade)),
+                      where('section','==', section));
+      const snap = await getDocs(q);
+      if (!snap || snap.empty) {
+        box.innerHTML = '<b>No adviser assigned for this section.</b>';
+        return;
+      }
+      const d = snap.docs[0].data();
+      const fbIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#800000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a4 4 0 0 0-4 4v3H8v4h3v8h4v-8h3l1-4h-4V6a1 1 0 0 1 1-1h3z"></path></svg>';
+
+box.innerHTML = `
+  <div style="display:flex; flex-direction:column; gap:4px;">
+
+    <div>
+      <div><strong>Adviser's Name:</strong> ${d.fullname || ''}</div>
+      
+      <div style="margin-top:4px;">
+        Email:
+        <a href="mailto:${d.email || ''}" style="color:#800000; font-weight:700;">
+          ${d.email || ''}
+        </a>
+      </div>
+
+      <div style="margin-top:4px;">
+        Phone:
+        <a href="tel:${d.phone || ''}" style="color:#800000; font-weight:700;">
+          ${d.phone || ''}
+        </a>
+      </div>
+    </div>
+
+<div style="display:flex; align-items:center; gap:4px;">
+  <div>Facebook:</div>
+
+  <a href="${d.facebook || '#'}"
+     target="_blank"
+     rel="noopener noreferrer"
+     style="color:#800000; font-weight:600; text-decoration:underline;">
+     Click Here
+  </a>
+</div>
+</div>
+`;
+
+    } catch (e) {
+      console.error(e);
+      box.innerHTML = '<b style="color:#c00;">Error loading adviser.</b>';
+    }
+  }
+
+  window.loadAdviserInfo = fetchAdviser;
+})();
+  </script>
+  <div <div="" id="assignAdviserModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:420px; border-radius:15px; text-align:center; border:2px solid #800000; position:relative;">
+    <h2 style="color:#800000; margin-bottom:12px;">
+     Assign Adviser
+    </h2>
+    <div id="advInfoContainer" style="display:none; margin-bottom:15px; padding:10px; border:1px solid #800000; border-radius:8px; text-align:left;">
+     <div>
+      <strong>
+       Name:
+      </strong>
+      <span id="advInfoName">
+      </span>
+     </div>
+     <div>
+      <strong>
+       Email:
+      </strong>
+      <span id="advInfoEmail">
+      </span>
+     </div>
+     <div>
+      <strong>
+       Phone:
+      </strong>
+      <span id="advInfoPhone">
+      </span>
+     </div>
+     <div>
+      <strong>
+       Facebook:
+      </strong>
+      <a href="#" id="advInfoFb" style="color:#800000; font-weight:700;" target="_blank">
+       Click Here
+      </a>
+     </div>
+    </div>
+    <div id="advFormContainer" style="text-align:left;">
+     <label>
+      Full Name
+     </label>
+     <input id="advFullname" placeholder="Full Name" style="width:100%; padding:10px; margin:6px 0 10px 0; border:1px solid #800000; border-radius:8px;">
+      <label>
+       Facebook Account Link
+      </label>
+      <input id="advFb" placeholder="Facebook Account Link" style="width:100%; padding:10px; margin:6px 0 10px 0; border:1px solid #800000; border-radius:8px;">
+       <label>
+        Email Address
+       </label>
+       <input id="advEmail" placeholder="Email Address" style="width:100%; padding:10px; margin:6px 0 10px 0; border:1px solid #800000; border-radius:8px;"/>
+       <label>
+        Phone Number
+       </label>
+       <input id="advPhone" placeholder="Phone Number" style="width:100%; padding:10px; margin:6px 0 10px 0; border:1px solid #800000; border-radius:8px;"/>
+       <input id="assignAdviserGrade" type="hidden"/>
+       <input id="assignAdviserSection" type="hidden"/>
+       <div style="display:flex; justify-content:center; gap:12px; margin-top:12px;">
+        <button id="closeAssignAdviser" style="padding:10px 18px; background:#777; color:white; border:none; border-radius:8px;">
+         Cancel
+        </button>
+        <button id="submitAssignAdviser" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px;">
+         Save
+        </button>
+       </div>
+      </input>
+     </input>
+    </div>
+    <button id="assignModalCloseX" style="position:absolute; right:10px; top:10px; background:transparent; border:none; font-weight:700; color:#800000; font-size:18px; cursor:pointer;">
+     ✕
+    </button>
+   </div>
+  </div>
+  <script>
+   (function(){
+  // helper
+  const el = id => document.getElementById(id);
+
+  // Open modal
+  document.addEventListener('click', function(e){
+    const openBtn = e.target.closest && e.target.closest('#assignAdviserBtn');
+    if (openBtn) {
+      const grade = window.currentSectionGrade || '';
+      const section = window.currentSectionName || '';
+      if (el('assignAdviserGrade')) el('assignAdviserGrade').value = grade;
+      if (el('assignAdviserSection')) el('assignAdviserSection').value = section;
+      // clear form
+      if (el('advFullname')) el('advFullname').value = '';
+      if (el('advFb')) el('advFb').value = '';
+      if (el('advEmail')) el('advEmail').value = '';
+      if (el('advPhone')) el('advPhone').value = '';
+      // attempt to load existing adviser for this section
+      if (window.loadAdviserInfo) window.loadAdviserInfo(grade, section);
+      const modal = el('assignAdviserModal');
+      if (modal) modal.style.display = 'flex';
+    }
+    // close by X or cancel
+    if (e.target.closest && e.target.closest('#closeAssignAdviser')) {
+      const m = el('assignAdviserModal'); if (m) m.style.display = 'none';
+    }
+    if (e.target.closest && e.target.closest('#assignModalCloseX')) {
+      const m = el('assignAdviserModal'); if (m) m.style.display = 'none';
+    }
+  });
+
+  // Save handler
+  document.addEventListener('click', async function(e){
+    const saveBtn = e.target.closest && e.target.closest('#submitAssignAdviser');
+    if (!saveBtn) return;
+    const fn = (el('advFullname') && el('advFullname').value || '').trim();
+    const fb = (el('advFb') && el('advFb').value || '').trim();
+    const em = (el('advEmail') && el('advEmail').value || '').trim();
+    const ph = (el('advPhone') && el('advPhone').value || '').trim();
+    const grade = (el('assignAdviserGrade') && el('assignAdviserGrade').value) || window.currentSectionGrade || '';
+    const section = (el('assignAdviserSection') && el('assignAdviserSection').value) || window.currentSectionName || '';
+
+    if (!fn || !fb || !em || !ph) {
+      showErrorPopup();
+      return;
+    }
+
+    try {
+      // Delete any existing adviser(s) for this grade+section in 'advisers' collection (Option A: replace)
+      if (window.firebaseModule && window.db) {
+        const { collection, query, where, getDocs, deleteDoc, doc } = window.firebaseModule;
+        const q = query(collection(window.db, 'advisers'), where('grade','==', String(grade)), where('section','==', String(section)));
+        const snap = await getDocs(q);
+        if (snap && !snap.empty) {
+          for (const d of snap.docs) {
+            try { await deleteDoc(doc(window.db, 'advisers', d.id)); } catch(err){ console.warn('delete existing adviser failed', err); }
+          }
+        }
+        // add new adviser
+        await window.firebaseModule.addDoc(window.firebaseModule.collection(window.db, 'advisers'), {
+          fullname: fn,
+          email: em,
+          phone: ph,
+          facebook: fb,
+          grade: String(grade),
+          section: String(section),
+          createdAt: new Date()
+        });
+      } else {
+        console.warn('Firestore helpers missing; cannot save adviser.');
+      }
+
+      // close modal and refresh adviser box
+      const m = el('assignAdviserModal'); if (m) m.style.display = 'none';
+      if (window.loadAdviserInfo) window.loadAdviserInfo(grade, section);
+
+      showSuccessPopup();
+    } catch (err) {
+      console.error('Error saving adviser:', err);
+      document.getElementById('successMessage').innerText='Failed to assign adviser.'; document.getElementById('successModal').style.display='flex';
+    }
+  });
+
+  // Implement loadAdviserInfo if not present
+  if (!window.loadAdviserInfo) {
+    window.loadAdviserInfo = async function(grade, section){
+      try {
+        const box = document.getElementById('advInfoContainer');
+        if (!box) return;
+        box.style.display = 'block';
+        box.innerHTML = 'Loading adviser information...';
+        if (!window.firebaseModule || !window.db) {
+          box.innerHTML = '<b>Firestore not initialized.</b>';
+          return;
+        }
+        const { collection, query, where, getDocs } = window.firebaseModule;
+        const q = query(collection(window.db, 'advisers'), where('grade','==', String(grade)), where('section','==', String(section)));
+        const snap = await getDocs(q);
+        if (!snap || snap.empty) {
+          box.innerHTML = '<b>No adviser assigned for this section.</b>';
+          // ensure Assign button visible
+          const changeBtn = document.getElementById('changeAdviserBtn');
+          if (changeBtn) changeBtn.style.display = 'none';
+          return;
+        }
+        // choose newest by createdAt if multiple
+        let docs = snap.docs.slice();
+        docs.sort((a,b)=>{
+          const aa = a.data().createdAt && a.data().createdAt.toDate ? a.data().createdAt.toDate() : (a.data().createdAt ? new Date(a.data().createdAt) : new Date(0));
+          const bb = b.data().createdAt && b.data().createdAt.toDate ? b.data().createdAt.toDate() : (b.data().createdAt ? new Date(b.data().createdAt) : new Date(0));
+          return bb - aa;
+        });
+        const adv = docs[0].data();
+        // populate
+        const nameEl = document.getElementById('advInfoName');
+        const emailEl = document.getElementById('advInfoEmail');
+        const phoneEl = document.getElementById('advInfoPhone');
+        const fbEl = document.getElementById('advInfoFb');
+        if (nameEl) nameEl.textContent = adv.fullname || '';
+        if (emailEl) emailEl.textContent = adv.email || '';
+        if (phoneEl) phoneEl.textContent = adv.phone || '';
+        if (fbEl) { fbEl.href = adv.facebook || '#'; fbEl.textContent = adv.facebook ? 'Click Here' : ''; }
+        // show change button
+        const changeBtn = document.getElementById('changeAdviserBtn');
+        if (changeBtn) changeBtn.style.display = 'inline-flex';
+      } catch (err) {
+        console.error('loadAdviserInfo error', err);
+      }
+    };
+  }
+
+})();
+  </script>
+  <div id="successPopup" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); justify-content:center; align-items:center; z-index:999999;">
+   <div style="background:white; padding:20px 30px; border-radius:10px; border:2px solid #800000; font-size:18px; color:#800000; font-weight:700;">
+    Adviser Assigned Successfully!
+   </div>
+  </div>
+  <script>
+   function showSuccessPopup(){
+  const popup = document.getElementById("successPopup");
+  if(!popup) return;
+  popup.style.display = "flex";
+  setTimeout(()=>{ popup.style.display = "none"; }, 2000);
+}
+  </script>
+  <div id="errorPopup" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4); justify-content:center; align-items:center; z-index:999999;">
+   <div style="background:white; padding:20px 30px; border-radius:10px; border:2px solid #800000; font-size:18px; color:#800000; font-weight:700;">
+    Please fill in all fields.
+   </div>
+  </div>
+  <script>
+   function showErrorPopup(){
+  const p = document.getElementById("errorPopup");
+  if(!p) return;
+  p.style.display = "flex";
+  setTimeout(()=>{ p.style.display = "none"; }, 2000);
+}
+  </script>
+  <script>
+   // Generic pagination
+function makePagination(tbodyId, pagId, perPage=10){
+ let page=0;
+ function render(){
+   const rows=[...document.querySelectorAll(`#${tbodyId} tr`)].filter(r=>r.style.display!=="none");
+   rows.forEach((r,i)=>r.style.display=(i>=page*perPage && i<(page+1)*perPage)?"":"none");
+   document.getElementById(pagId).innerHTML=`
+     <button onclick="prev()" style="padding:12px 28px;background:#800000;color:white;border:none;border-radius:10px;margin:5px 10px;cursor:pointer;font-weight:600;font-size:1rem;">Previous</button>
+     <button onclick="next()" style="padding:12px 28px;background:#800000;color:white;border:none;border-radius:10px;margin:5px 10px;cursor:pointer;font-weight:600;font-size:1rem;">Next</button>`;
+ }
+ window.prev=()=>{ if(page>0) page--; render(); };
+ window.next=()=>{ page++; render(); };
+ render();
+}
+// hook after list loads
+document.addEventListener("DOMContentLoaded",()=>{
+  // you may call makePagination when data loaded dynamically
+});
+  </script>
+  <script>
+   let currentPage = 1;
+const perPage = 10;
+
+function renderStudentPage(){
+  const tbody=document.getElementById("studentList");
+  const rows=[...tbody.querySelectorAll("tr")];
+  const start=(currentPage-1)*perPage;
+  rows.forEach(r=>r.style.display="none");
+  rows.slice(start,start+perPage).forEach(r=>r.style.display="");
+  document.getElementById("studentPagination").innerHTML = `<button onclick="prevPage()" id="prevBtn" style="padding:12px 28px;background:#800000;color:white;border:none;border-radius:10px;margin-right:8px;cursor:pointer;font-weight:600;font-size:1rem;">Previous</button> <span id="pageNum" style="font-weight:bold;margin:0 10px;">${currentPage} / ${Math.ceil(rows.length/perPage)}</span> <button onclick="nextPage()" id="nextBtn" style="padding:12px 28px;background:#800000;color:white;border:none;border-radius:10px;margin:5px 10px;cursor:pointer;font-weight:600;font-size:1rem;">Next</button>`;
+  const totalPages = Math.ceil(rows.length / perPage);
+  document.getElementById("prevBtn").disabled = currentPage <= 1;
+  document.getElementById("nextBtn").disabled = currentPage >= totalPages;
+  document.getElementById("prevBtn").style.opacity = currentPage <= 1 ? 0.5 : 1;
+  document.getElementById("nextBtn").style.opacity = currentPage >= totalPages ? 0.5 : 1;;
+}
+function nextPage(){
+  const rows=[...document.getElementById("studentList").querySelectorAll("tr")];
+  const totalPages = Math.ceil(rows.length / perPage);
+  if(currentPage < totalPages) currentPage++;
+  renderStudentPage();
+}
+function prevPage(){
+  if(currentPage > 1) currentPage--;
+  renderStudentPage();
+}
+  </script>
+  <div id="analyticsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:9999;">
+   <div style="background:white; padding:20px; border-radius:12px; width:90%; max-width:400px; text-align:center;">
+    <canvas height="300" id="violationChart" width="300">
+    </canvas>
+    <h3 id="topStudent">
+    </h3>
+    <p id="topViolation">
+    </p>
+    <p id="totalViolations">
+    </p>
+    <button onclick="document.getElementById('analyticsModal').style.display='none'" style="padding:10px 20px;background:#800000;color:white;border:none;border-radius:10px;margin-top:15px;">
+     Got it
+    </button>
+   </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels">
+  </script>
+  <script>
+   document.getElementById("showAnalyticsBtn").onclick = function(){
+  const modal = document.getElementById("analyticsModal");
+  modal.style.display = "flex";
+
+  // gather violations from table
+  const rows = document.querySelectorAll("#violationTableBody tr");
+  let counts={}, studentCounts={};
+
+  rows.forEach(r=>{
+    const tds = r.querySelectorAll("td");
+    const name = tds[0]?.innerText.trim();
+    const violation = tds[1]?.innerText.trim();
+    counts[violation] = (counts[violation]||0)+1;
+    studentCounts[name] = (studentCounts[name]||0)+1;
+  });
+
+  const topStudent = Object.entries(studentCounts).sort((a,b)=>b[1]-a[1])[0];
+  const topViolation = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  const total = rows.length;
+
+  document.getElementById("topStudent").innerText = "Top Student: " + (topStudent? topStudent[0] : "None");
+  document.getElementById("topViolation").innerText = "Most Common Violation: " + (topViolation? topViolation[0] : "None");
+  document.getElementById("totalViolations").innerText = "Total Violations: " + total;
+
+new Chart(document.getElementById("violationChart"), {
+    type: 'pie',
+    data: {
+      labels: Object.keys(counts),
+      datasets: [{
+        data: Object.values(counts),
+      }]
+    },
+    options: {
+      plugins: {
+        datalabels: {
+          color: 'white',
+          formatter: function(value, ctx) {
+            let total = ctx.chart._metasets[0].total;
+            let pct = ((value/total)*100).toFixed(1) + "%";
+            return pct;
+          },
+          font: {weight: 'bold', size: 14}
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context){
+              const label=context.label||'';
+              const value=context.raw||0;
+              const total=context.chart._metasets[0].total;
+              const pct=((value/total)*100).toFixed(1);
+              return label+": "+pct+"% ("+value+")";
+            }
+          }
+        },
+        legend: {
+          labels: {
+            generateLabels: function(chart){
+              const data = chart.data;
+              const total = chart._metasets[0].total;
+              return data.labels.map((label,i)=>{
+                const value = data.datasets[0].data[i];
+                const pct = ((value/total)*100).toFixed(1);
+                return {
+                  text: label + " - " + pct + "%",
+                  fillStyle: chart.getDatasetMeta(0).controller.getStyle(i).backgroundColor,
+                  strokeStyle: chart.getDatasetMeta(0).controller.getStyle(i).borderColor,
+                  index: i
+                };
+              });
+            }
+          }
+        }
+      }
+    },
+    plugins: [ChartDataLabels]
+});
+
+              }
+              return [];
+            }
+          }
+        }
+      }
+    }
+});
+
+};
+  </script>
+  <div id="analyticsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); 
+    justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:420px; border-radius:14px; text-align:center;">
+    <h2 style="color:#800000; margin-bottom:15px;">
+     Violation Analytics
+    </h2>
+    <canvas height="300" id="violationChart" width="300">
+    </canvas>
+    <h3 id="topStudent" style="margin-top:10px;">
+    </h3>
+    <p id="topViolation">
+    </p>
+    <p id="totalViolations">
+    </p>
+    <button id="closeAnalytics" style="margin-top:15px; padding:10px 20px; background:#800000; color:white; border:none; 
+                   border-radius:8px; cursor:pointer;">
+     Got it
+    </button>
+   </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels">
+  </script>
+  <script>
+   let analyticsChart = null;
+
+document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("showAnalyticsBtn");
+  const modal = document.getElementById("analyticsModal");
+  const closeBtn = document.getElementById("closeAnalytics");
+
+  if(btn){
+    btn.addEventListener("click", () => {
+      modal.style.display = "flex";
+
+      const rows = document.querySelectorAll("#violationTableBody tr");
+      let counts={}, studentCounts={};
+
+      rows.forEach(r=>{
+        const tds = r.querySelectorAll("td");
+        const name = tds[0]?.innerText.trim();
+        const violation = tds[1]?.innerText.trim();
+        counts[violation] = (counts[violation]||0)+1;
+        studentCounts[name] = (studentCounts[name]||0)+1;
+      });
+
+      const topStudent = Object.entries(studentCounts).sort((a,b)=>b[1]-a[1])[0];
+      const topViolation = Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+      const total = rows.length;
+
+      document.getElementById("topStudent").innerText = topStudent ? 
+        "Top Student: " + topStudent[0] : "Top Student: None";
+
+      document.getElementById("topViolation").innerText = topViolation ? 
+        "Most Common Violation: " + topViolation[0] : "Most Common Violation: None";
+
+      document.getElementById("totalViolations").innerText = "Total Violations: " + total;
+
+      const ctx = document.getElementById("violationChart");
+
+      if(analyticsChart){
+        analyticsChart.destroy();
+      }
+
+      analyticsChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: Object.keys(counts),
+          datasets: [{
+            data: Object.values(counts),
+            backgroundColor: ['#800000', '#b30000', '#cc6666', '#e6b3b3', '#ffcccc']
+          }]
+        },
+        options: {
+          plugins: {
+            datalabels: {
+              color: 'white',
+              formatter: function(value, ctx) {
+                let total = ctx.chart._metasets[0].total;
+                let pct = ((value/total)*100).toFixed(1) + "%";
+                return pct;
+              },
+              font: {weight: 'bold', size: 14}
+            }
+          }
+        },
+        plugins: [ChartDataLabels]
+      });
+    });
+  }
+
+  if(closeBtn){
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+  }
+});
+  </script>
+  <script type="module">
+   import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { collection, setDoc, doc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const auth = window.auth;
+const db = window.db;
+  </script>
+  <div id="addStudentModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:420px; border-radius:15px; text-align:left; border:2px solid #800000; position:relative;">
+    <h2 style="color:#800000; margin-bottom:12px; text-align:center;">
+     Add Student
+    </h2>
+    <label>
+     Full Name
+    </label>
+    <input id="studentFullname" placeholder="Full Name" style="width:100%; padding:10px; margin:6px 0; border:1px solid #800000; border-radius:8px;"/>
+    <label>
+     Grade Level
+    </label>
+    <select id="studentGrade" style="width:100%; padding:10px; margin:6px 0; border:1px solid #800000; border-radius:8px;">
+     <option value="11">
+      11
+     </option>
+     <option value="12">
+      12
+     </option>
+    </select>
+    <label>
+     Section
+    </label>
+    <input id="studentSection" placeholder="Section" style="width:100%; padding:10px; margin:6px 0; border:1px solid #800000; border-radius:8px;"/>
+    <labelparent's address<="" email="" label="">
+     <input id="parentEmail" placeholder="Parent Email" style="width:100%; padding:10px; margin:6px 0; border:1px solid #800000; border-radius:8px;"/>
+     <label>
+      Password
+     </label>
+     <input id="studentPassword" placeholder="Password" style="width:100%; padding:10px; margin:6px 0; border:1px solid #800000; border-radius:8px;" type="password"/>
+     <label>
+      Relation
+     </label>
+     <input id="studentRelation" placeholder="Relation" style="width:100%; padding:10px; margin:6px 0; border:1px solid #800000; border-radius:8px;"/>
+     <div style="display:flex; justify-content:center; gap:12px; margin-top:12px;">
+      <button id="cancelAddStudent" style="padding:10px 18px; background:#777; color:white; border:none; border-radius:8px;">
+       Cancel
+      </button>
+      <button id="submitStudentBtn" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px;">
+       Save
+      </button>
+     </div>
+     <button id="closeAddStudentX" style="position:absolute; right:10px; top:10px; background:none; border:none; font-size:20px; color:#800000;">
+      ✕
+     </button>
+    </labelparent's>
+   </div>
+  </div>
+  <div id="createAccountModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:420px; border-radius:15px; border:2px solid #800000; position:relative;">
+    <h2 style="text-align:center; color:#800000;">
+     Create Account
+    </h2>
+    <label>
+     Email Address
+    </label>
+    <input id="newAccEmail" placeholder="Email" style="width:100%; padding:10px; margin:5px 0; border:1px solid #800000; border-radius:8px;"/>
+    <label>
+     Password
+    </label>
+    <input id="newAccPassword" placeholder="Password" style="width:100%; padding:10px; margin:5px 0; border:1px solid #800000; border-radius:8px;" type="password"/>
+    <label>
+     Role
+    </label>
+    <select id="newAccRole" style="width:100%; padding:10px; margin:5px 0; border:1px solid #800000; border-radius:8px;">
+     <option value="SFO">
+      SFO
+     </option>
+     <option value="Teacher">
+      Teacher
+     </option>
+    </select>
+    <div id="createAccError" style="color:red; text-align:center; display:none; margin:10px 0;">
+     Please fill all fields.
+    </div>
+    <div style="display:flex; justify-content:center; gap:12px; margin-top:12px;">
+     <button id="viewAccountsBtnInModal" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px; cursor:pointer;">
+      View Accounts
+     </button>
+     <button id="cancelCreateAcc" style="padding:10px 18px; background:#777; color:white; border:none; border-radius:8px;">
+      Cancel
+     </button>
+     <button id="saveCreateAcc" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px;">
+      Save
+     </button>
+    </div>
+    <button id="closeCreateAccX" style="position:absolute; right:10px; top:10px; background:none; border:none; font-size:20px; color:#800000;">
+     ✕
+    </button>
+   </div>
+  </div>
+  <script>
+   document.addEventListener("click", function(e){
+  if(e.target.closest("#createAccBtn")){
+    document.getElementById("createAccountModal").style.display="flex";
+    document.getElementById("createAccError").style.display="none";
+  }
+  if(e.target.closest("#closeCreateAccX") || e.target.closest("#cancelCreateAcc")){
+    document.getElementById("createAccountModal").style.display="none";
+  }
+  // FIX: Add Student Modal Close Buttons
+if (e.target.closest("#closeAddStudentX") || e.target.closest("#cancelAddStudent")) {
+    const modal = document.getElementById("addStudentModal");
+    if (modal) modal.style.display = "none";
+}
+  if(e.target.closest("#saveCreateAcc")){
+    const email = document.getElementById("newAccEmail").value.trim();
+    const pass = document.getElementById("newAccPassword").value.trim();
+    const role = document.getElementById("newAccRole").value.trim();
+    if(!email || !pass || !role){
+      document.getElementById("createAccError").style.display="block";
+      return;
+    }
+
+    addDoc(collection(db,"accounts"),{
+      email: email,
+      password: pass,
+      role: role,
+      createdAt: new Date()
+    }).then(()=>{
+      document.getElementById('successMessage').innerText="Account Created Successfully!"; document.getElementById('successModal').style.display='flex';
+      document.getElementById("createAccountModal").style.display="none";
+    }).catch(err=>{
+      console.error(err);
+      document.getElementById('successMessage').innerText="Error creating account."; document.getElementById('successModal').style.display='flex';
+    });
+  }
+});
+  </script>
+  <!-- CREATE ACCOUNT MODAL -->
+  <div id="createAccountModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(6px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:380px; border-radius:15px; text-align:center; border:2px solid #800000;">
+    <h2 style="color:#800000; margin-bottom:20px; font-weight:700;">
+     Create Account
+    </h2>
+    <input id="newAccEmail" placeholder="Email Address" style="width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:1px solid #800000; text-align:center;" type="email"/>
+    <input id="newAccPassword" placeholder="Password" style="width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:1px solid #800000; text-align:center;" type="password"/>
+    <select id="newAccRole" style="width:100%; padding:12px; margin-bottom:12px; border-radius:10px; border:1px solid #800000; text-align:center;">
+     <option value="">
+      Select Role
+     </option>
+     <option value="Teacher">
+      Teacher
+     </option>
+     <option value="SFO">
+      SFO
+     </option>
+    </select>
+    <div id="createAccError" style="display:none; color:red; margin-bottom:10px;">
+     All fields required.
+    </div>
+    <div style="display:flex; justify-content:center; gap:15px; margin-top:15px;">
+     <button id="viewAccountsBtnInModal" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px; cursor:pointer;">
+      View Accounts
+     </button>
+     <button id="cancelCreateAcc" style="padding:10px 18px; background:#555; color:white; border:none; border-radius:8px;">
+      Cancel
+     </button>
+     <button id="saveCreateAcc" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px;">
+      Create
+     </button>
+    </div>
+   </div>
+  </div>
+  <script type="module">
+   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCQ0q0erzbfcjTUpZoN1pEtyUJwJk66UDA",
+  authDomain: "v-track-12d75.firebaseapp.com",
+  projectId: "v-track-12d75",
+  storageBucket: "v-track-12d75.firebasestorage.app",
+  messagingSenderId: "405616823986",
+  appId: "1:405616823986:web:54b3f431e46537d1a783ab",
+  measurementId: "G-XHM2ZRCRBV"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+
+document.addEventListener("click", async (e)=>{
+  if(e.target.id === "createAccBtn"){
+    document.getElementById("createAccountModal").style.display="flex";
+  }
+  if(e.target.id === "cancelCreateAcc"){
+    document.getElementById("createAccountModal").style.display="none";
+  }
+  if(e.target.id === "saveCreateAcc"){
+    const email = document.getElementById("newAccEmail").value.trim();
+    const pass = document.getElementById("newAccPassword").value.trim();
+    const role = document.getElementById("newAccRole").value.trim();
+    const err = document.getElementById("createAccError");
+    if(!email || !pass || !role){
+      err.style.display="block";
+      return;
+    }
+    try {
+      const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+      await setDoc(doc(db, "admin", userCred.user.uid), {
+        email: email,
+        role: role,
+        createdAt: new Date()
+      });
+      document.getElementById('successMessage').innerText="Account Created Successfully!"; document.getElementById('successModal').style.display='flex';
+      document.getElementById("createAccountModal").style.display="none";
+    } catch(error){
+      err.innerText = error.message;
+      err.style.display="block";
+    }
+  }
+});
+  </script>
+  <!-- SUCCESS MODAL -->
+  <div id="successModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:999999;">
+   <div style="background:white; padding:25px; width:90%; max-width:350px; border-radius:12px; text-align:center; border:2px solid #800000;">
+    <h3 style="color:#800000; font-weight:700; margin-bottom:15px;">
+     Success
+    </h3>
+    <p id="successMessage" style="margin-bottom:20px; font-size:16px; color:black;">
+    </p>
+    <button onclick="document.getElementById('successModal').style.display='none'" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px;">
+     OK
+    </button>
+   </div>
+  </div>
+  <!-- BIG ACCOUNTS MODAL -->
+  <div id="bigAccountsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); backdrop-filter:blur(5px); justify-content:center; align-items:center; z-index:999999;">
+   <div style="background:white; padding:25px; width:95%; max-width:900px; border-radius:12px; border:2px solid #800000;">
+    <h2 style="text-align:center; color:#800000;">
+     All Accounts
+    </h2>
+    <table style="width:100%; border-collapse:collapse; margin-top:15px;">
+     <thead>
+      <tr style="background:#800000; color:white;">
+       <th style="padding:10px; border:1px solid #800000; text-align:center;">
+        Email
+       </th>
+       <th style="padding:10px; border:1px solid #800000; text-align:center;">
+        Role
+       </th>
+       <th style="padding:10px; border:1px solid #800000; text-align:center;">
+        Created Time
+       </th>
+      </tr>
+     </thead>
+     <tbody id="bigAccountsTableBody">
+     </tbody>
+    </table>
+    <div style="text-align:center; margin-top:15px;">
+     <button id="closeBigAccountsModal" style="padding:10px 18px; background:#800000; color:white; border:none; border-radius:8px;">
+      Close
+     </button>
+    </div>
+   </div>
+  </div>
+  <script>
+   document.addEventListener("click", async function(e){
+  if(e.target.id === "viewAccountsBtnInModal"){
+    document.getElementById("bigAccountsModal").style.display="flex";
+    let tbody=document.getElementById("bigAccountsTableBody");
+    tbody.innerHTML="Loading...";
+
+    // Firestore fetch
+    const snap = await window.firebaseModule.getDocs(window.firebaseModule.collection(window.db, "admin") );
+    tbody.innerHTML="";
+    snap.forEach(docSnap=>{
+      const d=docSnap.data();
+      tbody.innerHTML += `
+        <tr>
+          <td style="padding:10px; border:1px solid #800000; text-align:center;">${d.email || ""}</td>
+          <td style="padding:10px; border:1px solid #800000; text-align:center;">${d.role || ""}</td>
+          <td style="padding:10px; border:1px solid #800000; text-align:center;">${d.createdAt?.toDate ? d.createdAt.toDate().toLocaleString() : "N/A"} 
+          </td>
+        </tr>
+      `;
+    });
+  }
+
+  if(e.target.id==="closeBigAccountsModal"){
+    document.getElementById("bigAccountsModal").style.display="none";
+  }
+});
+  </script>
+  <!-- OPTION A ROLE VERIFICATION -->
+  <script type="module">
+   import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const auth = getAuth();
+const db = getFirestore();
+
+// Teacher login ONLY
+const loginBtn = document.getElementById("loginBtn");
+if (loginBtn) {
+  loginBtn.addEventListener("click", async () => {
+    const email = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      const snap = await getDoc(doc(db, "admin", cred.user.uid));
+      if (!snap.exists() || snap.data().role !== "Teacher") {
+        auth.signOut();
+        return;
+      }
+    } catch {
+      document.getElementById("successMessage").innerText = '"Login failed."'; document.getElementById("successModal").style.display="flex";
+    }
+  });
+}
+
+// SFO login ONLY
+const sfoBtn = document.getElementById("sfoLoginBtn");
+if (sfoBtn) {
+  sfoBtn.addEventListener("click", async () => {
+    const email = document.getElementById("sfoEmail").value.trim();
+    const pass = document.getElementById("sfoPassword").value.trim();
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, pass);
+      const snap = await getDoc(doc(db, "admin", cred.user.uid));
+      if (!snap.exists() || snap.data().role !== "SFO") {
+        sfoRoleErrorModal.style.display="flex";
+        auth.signOut();
+        // redirect back to SFO login
+        const sfoLogin = document.getElementById("sfoLoginScreen");
+        if (sfoLogin) {
+          document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+          sfoLogin.style.display = "flex";
+        }
+        return;
+      }
+      // Access granted
+      const dash = document.getElementById("sfoDashboard");
+      if (dash) {
+        document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+        dash.style.setProperty('display','flex','important');
+window.currentUserRole="sfo";
+      }
+    } catch {
+      document.getElementById("successMessage").innerText = '"Login failed."'; document.getElementById("successModal").style.display="flex";
+    }
+  });
+}
+  </script>
+  <!-- SFO ROLE ERROR MODAL -->
+  <div id="sfoRoleErrorModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); backdrop-filter:blur(4px); justify-content:center; align-items:center; z-index:99999;">
+   <div style="background:white; padding:25px; width:90%; max-width:350px; border-radius:15px; text-align:center; border:2px solid #800000;">
+    <h2 style="color:#800000; margin-bottom:20px;">
+     Access Denied
+    </h2>
+    <p style="margin-bottom:20px; color:#800000;">
+     Only SFO accounts may log in here.
+    </p>
+    <button id="sfoRoleErrorOk" style="padding:10px 25px; background:#800000; color:white; border:none; border-radius:10px; cursor:pointer; font-weight:600;">
+     OK
+    </button>
+   </div>
+  </div>
+  <script>
+   const sfoRoleErrorModal = document.getElementById("sfoRoleErrorModal");
+const sfoRoleErrorOk = document.getElementById("sfoRoleErrorOk");
+if (sfoRoleErrorOk) {
+  sfoRoleErrorOk.onclick = () => { sfoRoleErrorModal.style.display = "none"; };
+}
+  </script>
+  <script type="module">
+   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const auth = getAuth();
+const db = getFirestore();
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) return;
+
+  const snap = await getDoc(doc(db, "admin", user.uid));
+  const role = snap.exists() ? snap.data().role : null;
+
+  if (role === "SFO") {
+    const dash = document.getElementById("sfoDashboard");
+    if (dash) dash.style.setProperty("display", "flex", "important"); window.scrollTo(0,0);
+  }
+});
+  </script>
+  <div id="whiteScreenLoader" style="position:fixed;inset:0;background:white;z-index:999999;display:none;transition:opacity .5s;">
+  </div>
+  <script>
+   document.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener("load", () => {
+        setTimeout(() => {
+            const splash = document.getElementById("splashScreen");
+            if (splash) splash.style.display = "none";
+        }, 5000);
+    });
+    const startBtn = el("startBtn");
+    const headerLogin = el("headerLogin");
+    const settingsBtn = el("settingsBtn");
+    const closeSettingsBtn = el("closeSettings");
+    const backToWelcome = el("backToWelcome");
+    const teacherRole = el("teacherRole");
+    const parentRole = el("parentRole");
+    const haveAccountBtn = el("haveAccountBtn");
+    const backToTeacherLogin = el("backToTeacherLogin");
+    const backToRoles = el("backToRoles");
+    const darkToggle = el("darkToggle");
+
+    startBtn?.addEventListener("click", () => { showSection(el("parentDashboard")); setTimeout(() => window.loadParentSections?.(), 300); });
+    headerLogin?.addEventListener("click", () => showSection(el("roleSelection")));
+    settingsBtn?.addEventListener("click", () => el("settingsOverlay").style.display = "flex");
+    closeSettingsBtn?.addEventListener("click", () => el("settingsOverlay").style.display = "none");
+}); 
+  </script>
+ 
+<script>
+// ===== Keyboard Shortcuts (Option C) =====
+
+// ENTER submits login forms and parent modal
+document.addEventListener("keydown", function(e){
+  if(e.key === "Enter"){
+    // Teacher login
+    const login = document.getElementById("loginScreen");
+    if(login && login.style.display !== "none"){
+      const btn = document.getElementById("loginBtn");
+      if(btn) btn.click();
+    }
+
+    // SFO login
+    const sfo = document.getElementById("sfoLoginScreen");
+    if(sfo && sfo.style.display !== "none"){
+      const btn = document.getElementById("sfoLoginBtn");
+      if(btn) btn.click();
+    }
+
+    // Parent name/password submit
+    const modal = document.getElementById("parentNameModal");
+    if(modal && modal.style.display !== "none"){
+      const btn = document.getElementById("parentNameSubmitBtn");
+      if(btn) btn.click();
+    }
+  }
+
+  // ESC closes modals
+  if(e.key === "Escape"){
+    const idList=[
+      "successModal",
+      "loginErrorModal",
+      "parentNameModal",
+      "sfoRoleErrorModal",
+      "assignAdviserModal"
+    ];
+    idList.forEach(id=>{
+      const el=document.getElementById(id);
+      if(el && el.style.display!=="none") el.style.display="none";
+    });
+  }
+});
+</script>
+
+
+<script>
+// Parent Section Search
+document.addEventListener("DOMContentLoaded", () => {
+    const search = document.getElementById("parentSectionSearch");
+    if (!search) return;
+
+    search.addEventListener("input", function () {
+        const query = this.value.toLowerCase().trim();
+        const items = document.querySelectorAll("#parentG11 .section-link, #parentG12 .section-link, #parentG11 .parent-section-item, #parentG12 .parent-section-item");
+
+        items.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = text.includes(query) ? "flex" : "none";
+        });
+    });
+});
+</script>
+
+
+<!-- Robust event-binding patch (appended by assistant) -->
+<script>
+(function(){
+  // safe selector
+  const $ = id => document.getElementById(id);
+
+  function showSectionSafe(el){
+    try{
+      document.querySelectorAll('section').forEach(s=>{ s.classList.remove('active'); s.style.display='none'; });
+      if(!el) return;
+      el.classList.add('active');
+      el.style.display = 'flex';
+      window.scrollTo(0,0);
+    }catch(e){ console.warn('showSectionSafe error', e); }
+  }
+
+  function bindOnce(id, event, handler){
+    try{
+      const el = $(id);
+      if(!el) return;
+      // remove previous identical listeners if any by using a named wrapper stored on element
+      const key = '__assistant_bound_' + event;
+      if(el[key]) el.removeEventListener(event, el[key]);
+      el[key] = handler;
+      el.addEventListener(event, handler);
+    }catch(e){ console.warn('bindOnce error', id, e); }
+  }
+
+  // WAIT for DOM ready
+  function ready(fn){
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
+
+  ready(function(){
+    // Primary bindings — ensure there's exactly one effective binding for each critical control.
+    bindOnce('startBtn','click', ()=> showSectionSafe(document.getElementById('roleSelection') || document.getElementById('roles') || document.getElementById('roleSelection')));
+    bindOnce('headerLogin','click', ()=> showSectionSafe(document.getElementById('roleSelection') || document.getElementById('roles') || document.getElementById('roleSelection')));
+    bindOnce('settingsBtn','click', ()=> {
+      const s = $('settingsOverlay');
+      if(s){ s.style.display='flex'; s.setAttribute('aria-hidden','false'); }
+    });
+    bindOnce('closeSettings','click', ()=> {
+      const s = $('settingsOverlay');
+      if(s){ s.style.display='none'; s.setAttribute('aria-hidden','true'); }
+    });
+
+    // Login buttons: teacher / sfo
+    bindOnce('teacherRole','click', ()=> { if($('loginScreen')) showSectionSafe($('loginScreen')); else showSectionSafe(document.getElementById('login')); if($('loginTitle')) $('loginTitle').innerText='Teacher Login'; });
+    bindOnce('parentRole','click', ()=> { if($('parentDashboard')) showSectionSafe($('parentDashboard')); });
+    bindOnce('backToWelcome','click', ()=> showSectionSafe($('welcomeScreen') || $('welcome')));
+    bindOnce('backToRoles','click', ()=> showSectionSafe($('roleSelection') || $('roles')));
+    bindOnce('backToTeacherLogin','click', ()=> showSectionSafe($('loginScreen') || $('login')));
+
+    // Ensure logout modal bindings
+    bindOnce('logoutBtn','click', ()=> {
+      const m = $('logoutModal');
+      if(m){ m.style.display='flex'; m.setAttribute('aria-hidden','false'); }
+    });
+    bindOnce('cancelLogout','click', ()=> {
+      const m = $('logoutModal');
+      if(m){ m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+    });
+    bindOnce('confirmLogout','click', ()=> {
+      const m = $('logoutModal');
+      if(m){ m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+      // best-effort sign-out: if firebase auth exists, try signOut
+      try {
+        if(window.firebase && firebase.auth && firebase.auth().signOut){
+          firebase.auth().signOut().catch(()=>{});
+        }
+        if(window.auth && typeof window.auth.signOut === 'function'){
+          window.auth.signOut && window.auth.signOut().catch(()=>{});
+        }
+      }catch(e){ /* ignore */ }
+      // navigate to login/welcome
+      if($('loginScreen')) showSectionSafe($('loginScreen')); else if($('welcomeScreen')) showSectionSafe($('welcomeScreen')); else showSectionSafe(document.querySelector('section'));
+    });
+
+    // Back buttons
+    bindOnce('backToSFO','click', ()=> {
+      const sfo = $('sfoDashboard') || $('dashboard');
+      if(sfo) showSectionSafe(sfo);
+      else showSectionSafe(document.getElementById('sfoDashboard') || document.getElementById('dashboard'));
+    });
+    bindOnce('backToDashboard','click', ()=> {
+      const dash = $('sfoDashboard') || $('dashboard');
+      if(dash) showSectionSafe(dash);
+    });
+    bindOnce('parentBackBtn','click', ()=> {
+      if($('roleSelection')) showSectionSafe($('roleSelection')); else if($('roles')) showSectionSafe($('roles'));
+    });
+
+    // Ensure export menu toggles and click-out closing are robust (if present)
+    try{
+      const exportBtn = $('exportBtn');
+      const exportMenu = $('exportMenu');
+      if(exportBtn && exportMenu){
+        bindOnce('exportBtn','click', ()=> { exportMenu.style.display = exportMenu.style.display === 'block' ? 'none' : 'block'; });
+        document.addEventListener('click', (ev)=> {
+          if(!exportBtn.contains(ev.target) && !exportMenu.contains(ev.target)) exportMenu.style.display = 'none';
+        });
+      }
+    }catch(e){}
+
+    // Accessibility: ESC closes overlay modals
+    document.addEventListener('keydown', (ev)=> {
+      if(ev.key === 'Escape'){
+        ['settingsOverlay','logoutModal','createAccountModal','addStudentModal','assignAdviserModal','parentNameModal','successModal','reportOverlay'].forEach(id=>{
+          const m = $(id);
+          if(m && m.style.display && m.style.display !== 'none'){ m.style.display='none'; m.setAttribute('aria-hidden','true'); }
+        });
+      }
+    });
+
+    // Ensure "Enter" triggers login buttons in common screens
+    document.addEventListener('keypress', function(e){
+      if(e.key === 'Enter'){
+        const ls = $('loginScreen');
+        if(ls && ls.classList.contains('active')){
+          const btn = $('loginBtn');
+          if(btn) btn.click();
+        }
+        const sfo = $('sfoLoginScreen');
+        if(sfo && sfo.classList.contains('active')){
+          const btn = $('sfoLoginBtn');
+          if(btn) btn.click();
+        }
+        const pModal = $('parentNameModal');
+        if(pModal && pModal.style.display && pModal.style.display !== 'none'){
+          const btn = $('parentNameSubmitBtn');
+          if(btn) btn.click();
+        }
+      }
+    });
+
+  }); // ready
+})(); // IIFE
+</script>
+<script type="module">
+  import { getAuth, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+  const auth = getAuth();
+
+  
+document.getElementById("resetPassword")?.addEventListener("click", () => {
+  document.getElementById("forgotPasswordEmail").value = "";
+  document.getElementById("forgotPasswordModal").style.display = "flex";
+});
+
+document.getElementById("forgotCancelBtn")?.addEventListener("click", () => {
+  document.getElementById("forgotPasswordModal").style.display = "none";
+});
+
+
+document.getElementById("forgotSubmitBtn")?.addEventListener("click", async () => {
+    const email = document.getElementById("forgotPasswordEmail").value.trim();
+    const errorText = document.getElementById("forgotErrorMessage");
+
+    errorText.style.display = "none";
+    errorText.innerText = "";
+
+    if (!email) {
+        errorText.innerText = "Please enter an email.";
+        errorText.style.display = "block";
+        return;
+    }
+
+    try {
+        await sendPasswordResetEmail(auth, email);
+
+        document.getElementById("forgotPasswordModal").style.display = "none";
+
+        document.getElementById("successMessage").innerText =
+            "Password reset email sent!";
+        document.getElementById("successModal").style.display = "flex";
+
+    } catch (error) {
+        console.log(error);
+
+        if (error.code === "auth/user-not-found") {
+            errorText.innerText = "Email not found. Please try again.";
+        } else if (error.code === "auth/invalid-email") {
+            errorText.innerText = "Invalid email format.";
+        } else {
+            errorText.innerText = "Failed to send reset email.";
+        }
+
+        errorText.style.display = "block";
+    }
+});
+
+
+</script>
+ <script>
+  document.addEventListener("DOMContentLoaded", () => {
+  const btn = document.getElementById("assignAdviserBtn");
+  const modal = document.getElementById("assignAdviserModal");
+  const closeBtn = document.getElementById("closeAssignAdviser");
+  const saveBtn = document.getElementById("submitAssignAdviser");
+
+  if(btn){
+    btn.addEventListener("click", () => {
+      modal.style.display = "flex";
+    });
+  }
+
+  if(closeBtn){
+    closeBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+  }
+
+  if(saveBtn){
+    saveBtn.addEventListener("click", () => {
+      const fn = document.getElementById("advFullname").value.trim();
+      const fb = document.getElementById("advFb").value.trim();
+      const em = document.getElementById("advEmail").value.trim();
+      const ph = document.getElementById("advPhone").value.trim();
+
+      if(!fn || !fb || !em || !ph){
+        showErrorPopup();
+        return;
+      }
+
+      showSuccessPopup();
+      modal.style.display = "none";
+    });
+  }
+});
+ </script>
+</html>
+<script>
+ function showAssignedAdviser(data){
+  document.getElementById("advInfoContainer").style.display = "block";
+  document.getElementById("changeAdviserBtn").style.display = "block";
+  document.getElementById("advFormContainer").style.display = "none";
+
+  document.getElementById("advInfoName").textContent = data.fullname;
+  document.getElementById("advInfoEmail").textContent = data.email;
+  document.getElementById("advInfoPhone").textContent = data.phone;
+  document.getElementById("advInfoFb").href = data.facebook;
+}
+
+document.getElementById("changeAdviserBtn").onclick = function(){
+  document.getElementById("advFormContainer").style.display = "block";
+  document.getElementById("advInfoContainer").style.display = "none";
+  document.getElementById("changeAdviserBtn").style.display = "none";
+};
+</script>
+<script>
+ function showAssignAdviserModal(grade, section) {
+    document.getElementById("assignAdviserModal").style.display = "flex";
+    document.getElementById("advInfoContainer").style.display = "none";
+    document.getElementById("changeAdviserBtn").style.display = "none";
+    document.getElementById("advFormContainer").style.display = "block";
+
+    document.getElementById("assignAdviserGrade").value = grade;
+    document.getElementById("assignAdviserSection").value = section;
+
+    const adviserSelect = document.getElementById("assignAdviserSelect");
+    if (adviserSelect){
+        adviserSelect.innerHTML = `<option value="" disabled selected>Select Adviser</option>`;
+        getDocs(collection(db, 'advisers')).then(qs=>{
+            qs.forEach(doc=>{
+                const d = doc.data();
+                const opt=document.createElement("option");
+                opt.value=doc.id; opt.textContent=d.fullname;
+                adviserSelect.appendChild(opt);
+            });
+        });
+    }
+
+    const q = query(collection(db, 'advisers'),
+        where("grade","==",grade),
+        where("section","==",section)
+    );
+
+    getDocs(q).then(s=>{
+        if(!s.empty){
+            const adv=s.docs[0].data();
+            document.getElementById("advInfoName").textContent = adv.fullname||"";
+            document.getElementById("advInfoEmail").textContent = adv.email||"";
+            document.getElementById("advInfoPhone").textContent = adv.phone||"";
+            document.getElementById("advInfoFb").href = adv.facebook||"#";
+
+            document.getElementById("advInfoContainer").style.display="block";
+            document.getElementById("changeAdviserBtn").style.display="block";
+            document.getElementById("advFormContainer").style.display="none";
+        }
+    });
+}
+
+document.addEventListener("DOMContentLoaded", ()=>{
+  const btn = document.getElementById("changeAdviserBtn");
+  if(btn){
+    btn.onclick = ()=>{
+        document.getElementById("advInfoContainer").style.display="none";
+        document.getElementById("changeAdviserBtn").style.display="none";
+        document.getElementById("advFormContainer").style.display="block";
+    };
+  }
+});
+</script>
+<script>
+</script>
